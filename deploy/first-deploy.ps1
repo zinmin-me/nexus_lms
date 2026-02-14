@@ -31,13 +31,13 @@ if (!(Test-Path "$AppDir\frontend\.env.local")) {
 # ── Backend ──────────────────────────────────────────────────
 Write-Host "`n>>> Installing backend dependencies..." -ForegroundColor Yellow
 Set-Location "$AppDir\backend"
-npm ci --production=false
+npm install
 
 Write-Host "`n>>> Building backend..." -ForegroundColor Yellow
-npm run build
+npx nest build
 
 Write-Host "`n>>> Running database migrations..." -ForegroundColor Yellow
-npm run migration:run
+npx ts-node -r tsconfig-paths/register node_modules/typeorm/cli.js -d src/data-source.ts migration:run
 
 Write-Host "`n>>> Creating upload directories..." -ForegroundColor Yellow
 $dirs = @("uploads\bank-logos", "uploads\images", "uploads\payment-screenshots", "uploads\profile-images", "uploads\videos")
@@ -48,10 +48,10 @@ foreach ($dir in $dirs) {
 # ── Frontend ─────────────────────────────────────────────────
 Write-Host "`n>>> Installing frontend dependencies..." -ForegroundColor Yellow
 Set-Location "$AppDir\frontend"
-npm ci
+npm install
 
 Write-Host "`n>>> Building frontend..." -ForegroundColor Yellow
-npm run build
+npx next build
 
 # ── Start with PM2 ──────────────────────────────────────────
 Write-Host "`n>>> Starting services with PM2..." -ForegroundColor Yellow

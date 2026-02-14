@@ -53,7 +53,7 @@ Set-ExecutionPolicy RemoteSigned -Force
 
 ```powershell
 cd C:\
-git clone https://github.com/zinmin-me/nexus_lms.git C:\nexus-lms
+n
 ```
 
 > If `git` is not installed, download from https://git-scm.com/download/win and install first.
@@ -105,7 +105,7 @@ JWT_REFRESH_EXPIRES_IN=7d
 DB_HOST=localhost
 DB_PORT=5432
 DB_USER=nexus_user
-DB_PASSWORD=YourSecurePassword123
+DB_PASSWORD=ZinMinServerDB
 DB_NAME=nexus_lms_db
 DB_LOGGING=false
 DB_SYNCHRONIZE=false
@@ -308,8 +308,8 @@ npm run migration:revert  # Rollback last migration
 ```powershell
 cd C:\nexus-lms
 git pull origin main
-cd backend; npm ci --production=false; npm run build; npm run migration:run
-cd ..\frontend; npm ci; npm run build
+cd backend; npm install; npx nest build; npx ts-node -r tsconfig-paths/register node_modules/typeorm/cli.js -d src/data-source.ts migration:run
+cd ..\frontend; npm install; npx next build
 cd ..; pm2 restart ecosystem.config.js --env production
 ```
 

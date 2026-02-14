@@ -221,8 +221,8 @@ npm run migration:revert   # Rollback
 ```powershell
 cd C:\nexus-lms
 git pull origin main
-cd backend; npm ci --production=false; npm run build; npm run migration:run
-cd ..\frontend; npm ci; npm run build
+cd backend; npm install; npx nest build; npx ts-node -r tsconfig-paths/register node_modules/typeorm/cli.js -d src/data-source.ts migration:run
+cd ..\frontend; npm install; npx next build
 cd ..; pm2 restart ecosystem.config.js --env production
 ```
 

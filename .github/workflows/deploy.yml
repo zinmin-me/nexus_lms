@@ -23,12 +23,12 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             cd C:\nexus-lms\backend
-            call npm ci --production=false
-            call npm run build
-            call npm run migration:run
+            call npm install
+            call npx nest build
+            call npx ts-node -r tsconfig-paths/register node_modules/typeorm/cli.js -d src/data-source.ts migration:run
             cd C:\nexus-lms\frontend
-            call npm ci
-            call npm run build
+            call npm install
+            call npx next build
             cd C:\nexus-lms
             call pm2 restart ecosystem.config.js --env production
             call pm2 save
