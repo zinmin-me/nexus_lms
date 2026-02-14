@@ -1,11 +1,11 @@
-# Nexus LMS - VPS Deployment Guide (IP-only, No Domain/SSL)
+# Nexus LMS - Windows Server 2022 Deployment Guide (IP-only, No Domain/SSL)
 
 ## Architecture
 
 ```
 Browser  →  http://YOUR_SERVER_IP
                     │
-                  Nginx (port 80)
+               IIS (port 80, reverse proxy)
                     ├── /api/*      → Backend  (NestJS, port 3001)
                     ├── /uploads/*  → Backend  (static files)
                     └── /*          → Frontend (Next.js, port 3000)
@@ -15,55 +15,77 @@ Browser  →  http://YOUR_SERVER_IP
 
 ## Prerequisites
 
-- Ubuntu 22.04 or 24.04 VPS (minimum **2GB RAM**, 1 vCPU)
-- SSH access to the server as root
+- Windows Server 2022 (minimum **2GB RAM**, 1 vCPU)
+- Remote Desktop (RDP) access to the server
+- Administrator account
 
 ---
 
-## Step 1: SSH into Your Server
+## Step 1: Connect to Your Server
 
-```bash
-ssh root@YOUR_SERVER_IP
+Connect via Remote Desktop:
+
+```
+mstsc /v:YOUR_SERVER_IP
+```
+
+Or use your RDP client to connect with your Administrator credentials.
+
+---
+
+## Step 2: Open PowerShell as Administrator
+
+1. Click **Start** menu
+2. Search for **PowerShell**
+3. Right-click → **Run as Administrator**
+
+---
+
+## Step 3: Allow Script Execution
+
+```powershell
+Set-ExecutionPolicy RemoteSigned -Force
 ```
 
 ---
 
-## Step 2: Run Setup Script
+## Step 4: Clone Repository
 
-```bash
-# Clone the repository
-git clone https://github.com/zinmin-me/nexus_lms.git /var/www/nexus-lms
-
-# Run setup (optionally pass a custom DB password)
-cd /var/www/nexus-lms
-sudo bash deploy/setup-server-ip.sh YourSecureDBPassword123
+```powershell
+cd C:\
+git clone https://github.com/zinmin-me/nexus_lms.git C:\nexus-lms
 ```
 
-This automatically installs and configures:
-- Node.js 20 + npm
-- PM2 (process manager)
-- PostgreSQL (database)
-- Nginx (reverse proxy)
-- UFW firewall
-
-Wait for it to finish. It will print your server IP and next steps.
+> If `git` is not installed, download from https://git-scm.com/download/win and install first.
 
 ---
 
-## Step 3: Configure Environment Variables
+## Step 5: Run Setup Script
 
-Switch to the deploy user:
-
-```bash
-su - deploy
-cd /var/www/nexus-lms
+```powershell
+cd C:\nexus-lms
+.\deploy\setup-server.ps1 -DBPassword "YourSecurePassword123"
 ```
 
-### 3a. Backend `.env`
+This automatically installs:
+- **Chocolatey** (Windows package manager)
+- **Node.js 20** + npm
+- **PM2** (process manager)
+- **PostgreSQL 16** (database)
+- **IIS** with URL Rewrite + ARR (reverse proxy)
 
-```bash
-cp backend/.env.example backend/.env
-nano backend/.env
+Wait for it to finish (5-10 minutes). It will print your server IP and next steps.
+
+---
+
+## Step 6: Configure Environment Variables
+
+### 6a. Backend `.env`
+
+```powershell
+cd C:\nexus-lms
+Copy-Item backend\.env.example backend\.env
+notepad backend\.env
 ```
 
 Update these values (replace `YOUR_SERVER_IP` with your actual IP):
@@ -72,33 +94,34 @@ Update these values (replace `YOUR_SERVER_IP` with your actual IP):
 PORT=3001
 FRONTEND_URL=http://YOUR_SERVER_IP
 
-# Generate these with: openssl rand -base64 48
+# Generate random secrets (run in PowerShell):
+# [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }) -as [byte[]])
 JWT_SECRET=paste-random-string-here
 JWT_REFRESH_SECRET=paste-another-random-string-here
 JWT_EXPIRES_IN=15m
 JWT_REFRESH_EXPIRES_IN=7d
 
-# Database (use the password from Step 2)
+# Database (use the password from Step 5)
 DB_HOST=localhost
 DB_PORT=5432
 DB_USER=nexus_user
-DB_PASSWORD=YourSecureDBPassword123
+DB_PASSWORD=YourSecurePassword123
 DB_NAME=nexus_lms_db
 DB_LOGGING=false
 DB_SYNCHRONIZE=false
 
-# Stripe (use your keys, or leave test keys)
+# Stripe
 STRIPE_SECRET_KEY=sk_test_your_key
 STRIPE_WEBHOOK_SECRET=
 
 PLATFORM_COMMISSION_PERCENT=30
 
-# AI (use your API keys)
+# AI
 GEMINI_API_KEY=your-gemini-api-key
 GEMINI_MODEL=gemini-2.5-flash
 HUGGINGFACE_API_KEY=your-huggingface-key
 
-# Google OAuth (update callback URL)
+# Google OAuth
 GOOGLE_CLIENT_ID=your-google-client-id
 GOOGLE_CLIENT_SECRET=your-google-client-secret
 GOOGLE_CALLBACK_URL=http://YOUR_SERVER_IP/api/auth/google/callback
@@ -111,28 +134,30 @@ SMTP_PASS=your-app-password
 SMTP_FROM="Nexus LMS <no-reply@nexus-lms.com>"
 ```
 
-Save and exit: `Ctrl+O`, `Enter`, `Ctrl+X`
+Save and close Notepad.
 
-### 3b. Frontend `.env.local`
+### 6b. Frontend `.env.local`
 
-```bash
-nano frontend/.env.local
+```powershell
+notepad frontend\.env.local
 ```
+
+Type this (replace IP):
 
 ```env
 NEXT_PUBLIC_API_URL=http://YOUR_SERVER_IP/api
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_your_key
 ```
 
-Save and exit.
+Save and close.
 
 ---
 
-## Step 4: Deploy
+## Step 7: First Deployment
 
-```bash
-cd /var/www/nexus-lms
-bash deploy/first-deploy.sh
+```powershell
+cd C:\nexus-lms
+.\deploy\first-deploy.ps1
 ```
 
 This will:
@@ -141,15 +166,15 @@ This will:
 3. Run database migrations (create all tables)
 4. Start both services with PM2
 
-Wait for it to complete (may take 3-5 minutes).
+Wait for it to complete (3-5 minutes).
 
 ---
 
-## Step 5: Verify
+## Step 8: Verify
 
 Check PM2 processes:
 
-```bash
+```powershell
 pm2 status
 ```
 
@@ -174,105 +199,118 @@ Your Nexus LMS should be live!
 
 ---
 
-## Step 6: Setup CI/CD (Auto-Deploy)
+## Step 9: Enable PM2 Auto-Start on Boot
 
-### 6a. Generate SSH deploy key (on your local machine)
+```powershell
+pm2 save
+pm2-startup install
+```
+
+This ensures PM2 restarts your apps when the server reboots.
+
+---
+
+## Step 10: Setup CI/CD (Optional - Auto-Deploy)
+
+### 10a. Install OpenSSH Server on Windows
+
+```powershell
+# Install OpenSSH Server
+Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+
+# Start and enable
+Start-Service sshd
+Set-Service -Name sshd -StartupType Automatic
+
+# Allow through firewall
+New-NetFirewallRule -DisplayName "OpenSSH Server" -Direction Inbound -Protocol TCP -LocalPort 22 -Action Allow
+
+# Set default shell to CMD for SSH
+New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value "C:\Windows\System32\cmd.exe" -PropertyType String -Force
+```
+
+### 10b. Generate SSH Key (on your local machine)
 
 ```bash
 ssh-keygen -t ed25519 -C "github-deploy" -f ~/.ssh/nexus_deploy
 ```
 
-### 6b. Add public key to server
+### 10c. Add Public Key to Server
 
-```bash
-ssh-copy-id -i ~/.ssh/nexus_deploy.pub deploy@YOUR_SERVER_IP
+Copy the content of `~/.ssh/nexus_deploy.pub` and add it to the server:
+
+```powershell
+# On the Windows Server (as Administrator)
+notepad C:\ProgramData\ssh\administrators_authorized_keys
+# Paste the public key, save and close
+
+# Fix permissions
+icacls C:\ProgramData\ssh\administrators_authorized_keys /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"
 ```
 
-### 6c. Add secrets to GitHub
+### 10d. Add Secrets to GitHub
 
 Go to: **GitHub repo → Settings → Secrets and variables → Actions**
 
-Click **"New repository secret"** and add:
-
-| Name           | Value                                    |
-|----------------|------------------------------------------|
-| `VPS_HOST`     | Your server IP (e.g. `203.0.113.50`)     |
-| `VPS_USER`     | `deploy`                                 |
-| `VPS_SSH_KEY`  | Paste output of `cat ~/.ssh/nexus_deploy` |
-| `VPS_PORT`     | `22`                                     |
-
-### 6d. Test it
+| Name           | Value                                      |
+|----------------|--------------------------------------------|
+| `VPS_HOST`     | Your server IP (e.g. `203.0.113.50`)       |
+| `VPS_USER`     | `Administrator`                            |
+| `VPS_SSH_KEY`  | Paste output of `cat ~/.ssh/nexus_deploy`  |
+| `VPS_PORT`     | `22`                                       |
 
 Now every `git push` to `main` will automatically deploy to your server.
-
-```bash
-# On your local machine
-git add . && git commit -m "test deploy" && git push
-```
-
-Check the Actions tab on GitHub to see the deployment running.
 
 ---
 
 ## Useful Commands
 
-### Check Logs
+### PM2 (Process Manager)
 
-```bash
-pm2 logs                   # All logs (live)
-pm2 logs nexus-backend     # Backend only
-pm2 logs nexus-frontend    # Frontend only
-pm2 logs --lines 100       # Last 100 lines
-```
-
-### Restart Services
-
-```bash
+```powershell
+pm2 status                 # Check all processes
+pm2 logs                   # View all logs (live)
+pm2 logs nexus-backend     # Backend logs only
+pm2 logs nexus-frontend    # Frontend logs only
 pm2 restart all            # Restart everything
 pm2 restart nexus-backend  # Backend only
-pm2 restart nexus-frontend # Frontend only
-```
-
-### Check Status
-
-```bash
-pm2 status                 # Process status
 pm2 monit                  # Real-time monitoring
 ```
 
-### Nginx
+### IIS
 
-```bash
-sudo nginx -t                          # Test config
-sudo systemctl restart nginx           # Restart
-sudo tail -f /var/log/nginx/error.log  # Error logs
+```powershell
+iisreset /restart          # Restart IIS
+iisreset /status           # Check IIS status
 ```
 
-### Database
+### PostgreSQL
 
-```bash
+```powershell
 # Connect to database
-sudo -u postgres psql -d nexus_lms_db
+$env:PGPASSWORD = "YourPassword"; psql -U nexus_user -d nexus_lms_db
 
-# Check migration status
-cd /var/www/nexus-lms/backend && npm run migration:show
+# Check PostgreSQL service
+Get-Service -Name postgresql*
+```
 
-# Run new migrations
-cd /var/www/nexus-lms/backend && npm run migration:run
+### Database Migrations
 
-# Backup database
-pg_dump -U nexus_user nexus_lms_db > ~/backup_$(date +%Y%m%d).sql
+```powershell
+cd C:\nexus-lms\backend
+npm run migration:show    # See migration status
+npm run migration:run     # Run pending migrations
+npm run migration:revert  # Rollback last migration
 ```
 
 ### Manual Deploy (without CI/CD)
 
-```bash
-su - deploy
-cd /var/www/nexus-lms
+```powershell
+cd C:\nexus-lms
 git pull origin main
-cd backend && npm ci --production=false && npm run build && npm run migration:run
-cd ../frontend && npm ci && npm run build
-cd .. && pm2 restart ecosystem.config.js --env production
+cd backend; npm ci --production=false; npm run build; npm run migration:run
+cd ..\frontend; npm ci; npm run build
+cd ..; pm2 restart ecosystem.config.js --env production
 ```
 
 ---
@@ -281,11 +319,11 @@ cd .. && pm2 restart ecosystem.config.js --env production
 
 ### "Bad Gateway" or blank page
 
-```bash
-# Check if both apps are running
+```powershell
+# Check if processes are running
 pm2 status
 
-# If status is "errored", check logs
+# Check logs
 pm2 logs nexus-backend --lines 50
 pm2 logs nexus-frontend --lines 50
 
@@ -293,56 +331,109 @@ pm2 logs nexus-frontend --lines 50
 pm2 restart all
 ```
 
+### IIS 502 / proxy not working
+
+```powershell
+# Verify ARR is enabled
+C:\Windows\System32\inetsrv\appcmd.exe list config -section:system.webServer/proxy
+
+# Re-enable ARR proxy
+C:\Windows\System32\inetsrv\appcmd.exe set config -section:system.webServer/proxy -enabled:true /commit:apphost
+
+# Check web.config exists
+Test-Path C:\inetpub\wwwroot\web.config
+
+# Restart IIS
+iisreset /restart
+```
+
 ### Backend won't start (DB connection error)
 
-```bash
+```powershell
 # Check PostgreSQL is running
-sudo systemctl status postgresql
+Get-Service -Name postgresql*
 
-# Test DB connection
-sudo -u postgres psql -d nexus_lms_db -c "SELECT 1;"
+# Start it if stopped
+Start-Service -Name postgresql-x64-16
 
-# Verify .env credentials
-cat /var/www/nexus-lms/backend/.env | grep DB_
-```
+# Test connection
+$env:PGPASSWORD = "YourPassword"; psql -U nexus_user -d nexus_lms_db -c "SELECT 1;"
 
-### Frontend shows API errors
-
-```bash
-# Check frontend .env
-cat /var/www/nexus-lms/frontend/.env.local
-
-# Should show:
-# NEXT_PUBLIC_API_URL=http://YOUR_SERVER_IP/api
-
-# Test backend API directly
-curl http://localhost:3001/auth/health 2>/dev/null || echo "Backend not responding"
-```
-
-### Out of memory (build fails)
-
-```bash
-# Check memory
-free -h
-
-# Add 2GB swap
-sudo fallocate -l 2G /swapfile
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-sudo swapon /swapfile
-echo '/swapfile swap swap defaults 0 0' | sudo tee -a /etc/fstab
-
-# Verify
-free -h
+# Check .env
+Get-Content C:\nexus-lms\backend\.env | Select-String "DB_"
 ```
 
 ### Port already in use
 
-```bash
-sudo lsof -i :3000   # Check what's using port 3000
-sudo lsof -i :3001   # Check what's using port 3001
-pm2 kill              # Kill all PM2 processes
+```powershell
+# Check what's using ports
+netstat -ano | findstr :3000
+netstat -ano | findstr :3001
+
+# Kill process by PID
+taskkill /PID <PID> /F
+
+# Restart PM2
+pm2 kill
 pm2 start ecosystem.config.js --env production
+```
+
+### Out of memory (build fails)
+
+```powershell
+# Check memory
+Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 10 Name, @{N='Memory(MB)';E={[math]::Round($_.WorkingSet64/1MB,2)}}
+
+# Increase Node.js memory for build
+$env:NODE_OPTIONS = "--max-old-space-size=4096"
+npm run build
+```
+
+### Firewall blocking access
+
+```powershell
+# Check if port 80 is open
+Get-NetFirewallRule -DisplayName "*Nexus*"
+
+# Open port 80
+New-NetFirewallRule -DisplayName "Nexus LMS HTTP" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow
+```
+
+---
+
+## Backup
+
+### Database Backup
+
+```powershell
+# Create backup
+$date = Get-Date -Format "yyyyMMdd"
+$env:PGPASSWORD = "YourPassword"
+pg_dump -U nexus_user nexus_lms_db > "C:\nexus-lms-backups\db_$date.sql"
+
+# Restore
+psql -U nexus_user nexus_lms_db < "C:\nexus-lms-backups\db_20260214.sql"
+```
+
+### Scheduled Daily Backup (Task Scheduler)
+
+```powershell
+# Create backup directory
+New-Item -ItemType Directory -Path "C:\nexus-lms-backups" -Force
+
+# Create backup script
+@"
+`$date = Get-Date -Format 'yyyyMMdd_HHmmss'
+`$env:PGPASSWORD = 'YourPassword'
+pg_dump -U nexus_user nexus_lms_db | Out-File "C:\nexus-lms-backups\db_`$date.sql" -Encoding UTF8
+# Keep only last 7 days
+Get-ChildItem "C:\nexus-lms-backups\*.sql" | Where-Object { `$_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item
+"@ | Out-File "C:\nexus-lms\deploy\backup.ps1" -Encoding UTF8
+
+# Register scheduled task (daily at 2 AM)
+$action = New-ScheduledTaskAction -Execute "PowerShell.exe" -Argument "-File C:\nexus-lms\deploy\backup.ps1"
+$trigger = New-ScheduledTaskTrigger -Daily -At 2am
+Register-ScheduledTask -TaskName "Nexus LMS DB Backup" -Action $action -Trigger $trigger -RunLevel Highest -User "SYSTEM"
 ```
 
 ---
@@ -352,9 +443,9 @@ pm2 start ecosystem.config.js --env production
 If you get a domain later:
 
 1. Point your domain's A record to your server IP
-2. Install Certbot: `sudo apt install certbot python3-certbot-nginx`
-3. Get SSL: `sudo certbot --nginx -d your-domain.com`
-4. Update `backend/.env`: set `FRONTEND_URL=https://your-domain.com`
-5. Update `frontend/.env.local`: set `NEXT_PUBLIC_API_URL=https://your-domain.com/api`
-6. Rebuild frontend: `cd frontend && npm run build`
+2. Update IIS site bindings to include the domain name
+3. Install **Win-ACME** for free SSL: https://www.win-acme.com/
+4. Update `backend\.env`: set `FRONTEND_URL=https://your-domain.com`
+5. Update `frontend\.env.local`: set `NEXT_PUBLIC_API_URL=https://your-domain.com/api`
+6. Rebuild frontend: `cd C:\nexus-lms\frontend; npm run build`
 7. Restart: `pm2 restart all`
