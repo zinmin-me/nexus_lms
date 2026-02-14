@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment variables (contain secrets)
+.env
+.env.*
+!.env.example
+
+# Uploaded files (user-generated content)
+backend/uploads/bank-logos/*
+backend/uploads/images/*
+backend/uploads/payment-screenshots/*
+backend/uploads/profile-images/*
+backend/uploads/videos/*
+!backend/uploads/profile-images/profile.png
+!backend/uploads/**/.gitkeep
+
+# Build output
+backend/dist/
+frontend/.next/
+frontend/out/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Coverage
+coverage/
+
+# Misc
+*.tsbuildinfo
