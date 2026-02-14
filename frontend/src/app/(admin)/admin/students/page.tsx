@@ -53,7 +53,7 @@ export default function AdminStudentsPage() {
   const renderWalletBalances = (
     walletBalanceByCurrency: { MMK: number; Baht: number; USDT: number } | undefined,
   ) => {
-    if (!walletBalanceByCurrency) return `$${0..toFixed ? (0).toFixed(2) : '0.00'}`;
+    if (!walletBalanceByCurrency) return '$0.00';
     const entries = [
       { key: 'MMK' as const, value: walletBalanceByCurrency.MMK, precision: 0 },
       { key: 'Baht' as const, value: walletBalanceByCurrency.Baht, precision: 2 },
