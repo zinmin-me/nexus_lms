@@ -419,7 +419,14 @@ IMPORTANT: For each lesson, the lesson_objective should be detailed and informat
     const genAI = new GoogleGenerativeAI(apiKey);
     // Use configurable model (default: gemini-2.0-flash)
     const modelName = this.configService.get<string>('GEMINI_MODEL') || process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-    let model = genAI.getGenerativeModel({ model: modelName });
+    let model = genAI.getGenerativeModel(
+      { model: modelName },
+      {
+        baseUrl:
+          this.configService.get<string>('GEMINI_API_BASE_URL') ||
+          process.env.GEMINI_API_BASE_URL,
+      },
+    );
 
     const systemPrompt = this.buildSystemPrompt();
     const userPrompt = this.buildUserPrompt(dto, !!dto.improvementType);
@@ -497,7 +504,14 @@ IMPORTANT: For each lesson, the lesson_objective should be detailed and informat
               
               try {
                 console.log(`Primary model "${modelName}" not found, trying fallback: ${fallbackModelName}`);
-                const fallbackModel = genAI.getGenerativeModel({ model: fallbackModelName });
+                const fallbackModel = genAI.getGenerativeModel(
+                  { model: fallbackModelName },
+                  {
+                    baseUrl:
+                      this.configService.get<string>('GEMINI_API_BASE_URL') ||
+                      process.env.GEMINI_API_BASE_URL,
+                  },
+                );
                 const result = await fallbackModel.generateContent(fullPrompt);
                 const response = await result.response;
                 const text = response.text();

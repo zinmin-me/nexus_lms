@@ -273,7 +273,14 @@ Output valid JSON only (no markdown, no code fence), in this exact shape:
 
     for (const modelName of modelsToTry) {
       try {
-        const model = genAI.getGenerativeModel({ model: modelName });
+        const model = genAI.getGenerativeModel(
+          { model: modelName },
+          {
+            baseUrl:
+              this.configService.get<string>('GEMINI_API_BASE_URL') ||
+              process.env.GEMINI_API_BASE_URL,
+          },
+        );
         const result = await model.generateContent(prompt);
         const response = result.response;
         const text = response.text();
