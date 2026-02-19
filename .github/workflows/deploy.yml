@@ -1,4 +1,4 @@
-name: Deploy Nexus LMS
+name: Deploy Ulearn Academy
 
 on:
   push:
@@ -7,29 +7,36 @@ on:
 
 jobs:
   deploy:
-    name: Deploy to Windows Server
+    name: Deploy to Production
     runs-on: ubuntu-latest
 
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.2.2
         with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT }}
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.PORT || 22 }}
           script: |
-            cd C:\nexus-lms
-            git fetch origin main
-            git reset --hard origin/main
-            cd C:\nexus-lms\backend
-            call npm install
-            call npx nest build
-            call npx ts-node -r tsconfig-paths/register node_modules/typeorm/cli.js -d src/data-source.ts migration:run
-            cd C:\nexus-lms\frontend
-            call npm install
-            call npx next build
-            cd C:\nexus-lms
-            call pm2 restart ecosystem.config.js --env production
-            call pm2 save
-            echo Deployment complete
+            # Navigate to project directory
+            cd /var/www/ulearn-academy/ulearn-academy
+
+            # Pull latest changes
+            git pull origin main
+
+            # Backend Build & Migration
+            cd backend
+            npm install
+            npm run build
+            # Run migrations
+            npm run migration:run
+
+            # Frontend Build
+            cd ../frontend
+            npm install
+            npm run build
+
+            # Restart Process
+            cd ..
+            pm2 restart all
