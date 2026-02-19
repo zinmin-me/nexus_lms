@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/auth-context';
 
 import { ThemeToggle } from '@/components/theme/theme-toggle';
+import { LanguageSwitcher } from '@/components/ui/language-switcher';
 
 import { useEffect, useState } from 'react';
 import { adminSettingsApi } from '@/lib/api/admin-settings';
@@ -101,6 +102,7 @@ export function Navbar() {
             )}
           </div>
           <div className="flex items-center gap-2">
+            <LanguageSwitcher />
             <ThemeToggle />
             {isAuthenticated ? (
               <div className="flex items-center space-x-4">
