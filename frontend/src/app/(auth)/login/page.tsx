@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/auth-context';
 import { GoogleAuthButton } from '@/components/auth/google-auth-button';
 import { Suspense } from 'react';
+import { adminSettingsApi } from '@/lib/api/admin-settings';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,19 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const { t } = useTranslation();
   const redirectTo = searchParams.get('redirect');
+  const [platformSettings, setPlatformSettings] = useState<Record<string, any>>({});
+  
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const settings = await adminSettingsApi.getCategoryPublic('platform');
+        setPlatformSettings(settings);
+      } catch (error) {
+        console.error('Failed to fetch platform settings:', error);
+      }
+    };
+    fetchSettings();
+  }, []);
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -132,7 +146,9 @@ function LoginForm() {
         <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
       </div>
 
-      <GoogleAuthButton label="Continue with Google" />
+      {platformSettings['platform.googleOAuthEnabled'] !== false && (
+        <GoogleAuthButton label="Continue with Google" />
+      )}
 
       <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
         {t('auth.noAccount')}{' '}

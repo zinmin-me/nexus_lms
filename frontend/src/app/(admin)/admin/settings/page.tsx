@@ -240,6 +240,22 @@ export default function AdminSettingsPage() {
           </select>
         </div>
       </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          {t('panel.googleOAuth')}
+        </label>
+        <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+          <input
+            type="checkbox"
+            checked={!!values['platform.googleOAuthEnabled']}
+            onChange={(e) =>
+              handleUpdate('platform.googleOAuthEnabled', e.target.checked)
+            }
+            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-900"
+          />
+          <span>{t('panel.enableGoogleOAuth')}</span>
+        </label>
+      </div>
     </div>
   );
 

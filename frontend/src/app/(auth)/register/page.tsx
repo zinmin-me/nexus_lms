@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/auth-context';
 import { GoogleAuthButton } from '@/components/auth/google-auth-button';
+import { adminSettingsApi } from '@/lib/api/admin-settings';
+import { useEffect } from 'react';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -16,6 +18,19 @@ export default function RegisterPage() {
   const { register } = useAuth();
   const router = useRouter();
   const { t } = useTranslation();
+  const [platformSettings, setPlatformSettings] = useState<Record<string, any>>({});
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const settings = await adminSettingsApi.getCategoryPublic('platform');
+        setPlatformSettings(settings);
+      } catch (error) {
+        console.error('Failed to fetch platform settings:', error);
+      }
+    };
+    fetchSettings();
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -116,7 +131,9 @@ export default function RegisterPage() {
         <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
       </div>
 
-      <GoogleAuthButton label="Continue with Google" />
+      {platformSettings['platform.googleOAuthEnabled'] !== false && (
+        <GoogleAuthButton label="Continue with Google" />
+      )}
 
       <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
         {t('auth.hasAccount')}{' '}

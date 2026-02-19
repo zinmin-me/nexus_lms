@@ -79,6 +79,13 @@ export class SettingsService {
         defaultValue: 'prod', // prod | staging
         isCritical: true,
       },
+      {
+        key: 'platform.googleOAuthEnabled',
+        category: 'platform',
+        type: 'boolean',
+        defaultValue: true,
+        isCritical: true,
+      },
       // PAYMENT
       {
         key: 'payment.currency.default',
