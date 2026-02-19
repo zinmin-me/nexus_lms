@@ -102,7 +102,9 @@ export function Navbar() {
             )}
           </div>
           <div className="flex items-center gap-2">
-            <LanguageSwitcher />
+            <div className="hidden sm:block">
+              <LanguageSwitcher />
+            </div>
             <ThemeToggle />
             {isAuthenticated ? (
               <div className="flex items-center space-x-4">
