@@ -1,6 +1,6 @@
 {
   "nav": {
-    "appName": "Nexus LMS",
+    "appName": "Ulearn Academy",
     "login": "Login",
     "signUp": "Sign Up",
     "logout": "Logout",
@@ -103,7 +103,8 @@
     "roleStudent": "Student",
     "roleSuperAdmin": "Super Admin",
     "profile": "Profile",
-    "ratings": "Ratings Moderation"
+    "ratings": "Ratings Moderation",
+    "chat": "Chat"
   },
   "panel": {
     "loadingDashboard": "Loading dashboard...",

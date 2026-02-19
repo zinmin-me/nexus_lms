@@ -1,4 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Request } from 'express';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
@@ -21,14 +22,24 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
       secretOrKey: config.get<string>('app.jwtSecret', 'changeme'),
+      passReqToCallback: true,
     });
   }
 
-  async validate(payload: JwtPayload) {
+  async validate(req: Request, payload: JwtPayload) {
     // Verify user still exists and is not deleted
     const user = await this.userService.findById(payload.sub);
     if (!user) {
       throw new UnauthorizedException('User not found');
+    }
+
+    // Single Device Login Check
+    const token = req.get('Authorization')?.replace('Bearer ', '');
+    // If activeToken is set, incoming token must match it
+    if (user.activeToken && token && user.activeToken !== token) {
+      throw new UnauthorizedException(
+        'Session expired. You have logged in on another device.',
+      );
     }
 
     return {

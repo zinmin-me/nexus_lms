@@ -103,10 +103,10 @@ export function AskAIPanel({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col rounded-t-xl border border-b-0 border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex h-full min-h-0 flex-col rounded-t-xl border border-b-0 border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900 sm:rounded-t-xl max-sm:rounded-none max-sm:border-0">
       {/* Header with Minimize and Close */}
       <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50 sm:text-lg">
           {t('panel.askAi') || 'Ask Assistant'}
         </h2>
         <div className="flex items-center gap-1">
@@ -141,7 +141,7 @@ export function AskAIPanel({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-[200px] max-h-[320px] mb-5">
+      <div className="flex-1 overflow-y-auto p-3 space-y-3 min-h-[120px] sm:p-4 sm:space-y-4 sm:min-h-[200px] mb-5">
         {messages.length === 0 && (
           <p className="text-center text-sm text-slate-500 dark:text-slate-400">
             {t('panel.askAiPlaceholder') ||
@@ -181,7 +181,7 @@ export function AskAIPanel({
       )}
 
       {/* Input area: improved contrast and alignment */}
-      <div className="border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+      <div className="border-t border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50 sm:p-4">
         <div className="flex items-end gap-3">
           <textarea
             ref={inputRef}
@@ -197,7 +197,7 @@ export function AskAIPanel({
             type="button"
             onClick={() => void handleSend()}
             disabled={loading || !input.trim()}
-            className="flex h-[44px] shrink-0 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="flex h-[44px] shrink-0 items-center justify-center rounded-xl bg-blue-600 px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500 sm:px-5"
           >
             {t('common.send') || 'Send'}
           </button>
@@ -307,6 +307,11 @@ export function AskAIButton({ courseId, lessonId }: AskAIButtonProps) {
 
   // Compute where the panel should appear relative to button
   const panelStyle = (): React.CSSProperties => {
+    // Full-screen on mobile
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+    if (isMobile) {
+      return { position: 'fixed', inset: 0, width: '100%', height: '100%', zIndex: 50 };
+    }
     const panelW = 448; // max-w-md ≈ 28rem = 448px
     const panelH = 480;
     // Try to place above and left of button
@@ -334,7 +339,7 @@ export function AskAIButton({ courseId, lessonId }: AskAIButtonProps) {
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          className="fixed z-40 flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg select-none hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+          className="fixed z-40 flex items-center gap-2 rounded-full bg-blue-600 px-3 py-2.5 text-xs font-semibold text-white shadow-lg select-none hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 sm:px-5 sm:py-3 sm:text-sm"
           style={{
             left: position.x,
             top: position.y,

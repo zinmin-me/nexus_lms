@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/auth-context';
+import { useSocket } from '@/contexts/socket-context';
 import { usePlatformSettings, getLogoUrl } from '@/hooks/use-platform-settings';
 
 interface NavItem {
@@ -25,6 +26,7 @@ const navigation: NavItem[] = [
   { nameKey: 'sidebar.earnings', href: '/admin/earnings', icon: '💰' },
   { nameKey: 'sidebar.ratings', href: '/admin/ratings', icon: '⭐' },
   { nameKey: 'sidebar.analytics', href: '/admin/analytics', icon: '📈' },
+  { nameKey: 'sidebar.chat', href: '/admin/chat', icon: '💬' },
   { nameKey: 'sidebar.settings', href: '/admin/settings', icon: '⚙️' },
 ];
 
@@ -41,6 +43,7 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
   const { user, logout } = useAuth();
   const { t } = useTranslation();
   const { name: platformName, logoUrl } = usePlatformSettings();
+  const { unreadCount } = useSocket();
 
   const handleLogout = async () => {
     await logout();
@@ -83,25 +86,6 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
         )}
       </div>
 
-      {/* User Info */}
-      <div className="border-b border-slate-200 px-4 py-4 dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 text-sm font-bold text-white">
-            {user?.fullName?.[0]?.toUpperCase() || user?.email[0]?.toUpperCase()}
-          </div>
-          <div className="flex-1 overflow-hidden">
-            <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">
-              {user?.fullName || user?.email}
-            </p>
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-              {user?.role === 'admin' ? t('sidebar.roleAdmin') :
-               user?.role === 'super_admin' ? t('sidebar.roleSuperAdmin') :
-               user?.role?.toUpperCase()}
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto space-y-1 px-3 py-4">
         {navigation.map((item) => {
@@ -130,7 +114,12 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
                 }`}
             >
               <span className="text-lg">{item.icon}</span>
-              <span>{t(item.nameKey)}</span>
+              <span className="flex-1">{t(item.nameKey)}</span>
+              {item.nameKey === 'sidebar.chat' && unreadCount > 0 && (
+                <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm animate-pulse-short">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
             </Link>
           );
         })}
@@ -138,6 +127,23 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
 
       {/* Footer */}
       <div className="border-t border-slate-200 p-4 dark:border-slate-800">
+        {/* User Info */}
+        <div className="mb-3 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 text-sm font-bold text-white">
+            {user?.fullName?.[0]?.toUpperCase() || user?.email[0]?.toUpperCase()}
+          </div>
+          <div className="flex-1 overflow-hidden">
+            <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+              {user?.fullName || user?.email}
+            </p>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+              {user?.role === 'admin' ? t('sidebar.roleAdmin') :
+               user?.role === 'super_admin' ? t('sidebar.roleSuperAdmin') :
+               user?.role?.toUpperCase()}
+            </p>
+          </div>
+        </div>
+        <div className="mb-3 border-t border-slate-200 dark:border-slate-700" />
         <button
           type="button"
           onClick={handleLogout}

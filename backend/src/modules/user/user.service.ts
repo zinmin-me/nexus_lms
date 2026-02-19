@@ -138,6 +138,15 @@ export class UserService {
     return this.users.save(user);
   }
 
+  async updateActiveToken(id: string, token: string) {
+    const user = await this.findById(id);
+    if (!user) {
+      throw new Error('User not found');
+    }
+    user.activeToken = token;
+    return this.users.save(user);
+  }
+
   async update(
     id: string,
     email?: string,

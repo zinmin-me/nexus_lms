@@ -500,8 +500,8 @@ export default function AdminStudentsPage() {
 
       {/* Student Details Modal */}
       {isDetailsModalOpen && selectedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-4xl rounded-xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">
                 {t('panel.studentDetails')}
@@ -524,7 +524,7 @@ export default function AdminStudentsPage() {
                 <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">
                   Basic Information
                 </h3>
-                <div className="grid grid-cols-2 gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
+                <div className="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2 dark:border-slate-700 dark:bg-slate-800">
                   <div>
                     <span className="text-sm text-slate-600 dark:text-slate-400">
                       Name:
@@ -616,9 +616,9 @@ export default function AdminStudentsPage() {
                   {selectedStudent.enrollments.map((enrollment) => (
                     <div
                       key={enrollment.id}
-                      className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800"
+                      className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800"
                     >
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="font-medium text-slate-900 dark:text-slate-50">
                           {enrollment.courseTitle}
                         </p>
@@ -630,7 +630,7 @@ export default function AdminStudentsPage() {
                       <button
                         type="button"
                         onClick={() => handleRevokeEnrollment(enrollment.id)}
-                        className="rounded-md bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700"
+                        className="w-full shrink-0 rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 sm:w-auto sm:py-1"
                       >
                         Revoke
                       </button>
@@ -649,7 +649,45 @@ export default function AdminStudentsPage() {
                 <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">
                   Recent Wallet Transactions
                 </h3>
-                <div className="overflow-x-auto">
+                {/* Mobile transaction cards */}
+                <div className="space-y-2 sm:hidden">
+                  {selectedStudent.walletTransactions.length === 0 ? (
+                    <p className="py-4 text-center text-sm text-slate-500">No transactions yet.</p>
+                  ) : (
+                    selectedStudent.walletTransactions.slice(0, 10).map((tx) => (
+                      <div key={tx.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
+                                tx.type === 'credit'
+                                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                                  : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
+                              }`}
+                            >
+                              {tx.type.toUpperCase()}
+                            </span>
+                            <span className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                              {formatCurrency(
+                                Number(tx.amount),
+                                (tx.currency as 'MMK' | 'Baht' | 'USDT') ?? 'USDT',
+                                tx.currency === 'MMK' ? 0 : 2,
+                              )}
+                            </span>
+                          </div>
+                          <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+                            {tx.description || tx.source}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
+                          {format(new Date(tx.createdAt), 'MMM d')}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+                {/* Desktop transaction table */}
+                <div className="hidden overflow-x-auto sm:block">
                   <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
                     <thead className="bg-slate-50 dark:bg-slate-900">
                       <tr>
@@ -719,8 +757,8 @@ export default function AdminStudentsPage() {
 
       {/* Suspend Modal */}
       {isSuspendModalOpen && selectedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               {selectedStudent.isActive ? 'Suspend' : 'Activate'} Student
             </h2>
@@ -772,8 +810,8 @@ export default function AdminStudentsPage() {
 
       {/* Wallet Adjust Modal */}
       {isWalletModalOpen && selectedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               Adjust Wallet Balance
             </h2>
@@ -852,8 +890,8 @@ export default function AdminStudentsPage() {
 
       {/* Enroll Modal */}
       {isEnrollModalOpen && selectedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               Enroll Student in Course
             </h2>
@@ -918,8 +956,8 @@ export default function AdminStudentsPage() {
 
       {/* Force Logout Confirm Modal */}
       {isForceLogoutModalOpen && forceLogoutStudentId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               {t('panel.forceLogout')}
             </h2>
@@ -954,8 +992,8 @@ export default function AdminStudentsPage() {
 
       {/* Revoke Enrollment Confirm Modal */}
       {isRevokeModalOpen && revokeEnrollmentId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               Revoke Enrollment
             </h2>

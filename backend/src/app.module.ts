@@ -57,6 +57,11 @@ import { QuizOption } from './modules/quiz/quiz-option.entity';
 import { QuizAttempt } from './modules/quiz/quiz-attempt.entity';
 import { NotificationModule } from './modules/notification/notification.module';
 import { Notification } from './modules/notification/notification.entity';
+import { LiveChatModule } from './modules/live-chat/live-chat.module';
+import { LiveChatRoom } from './modules/live-chat/live-chat-room.entity';
+import { LiveChatMessage } from './modules/live-chat/live-chat-message.entity';
+import { VideoModule } from './modules/video/video.module';
+import { Video } from './modules/video/video.entity';
 
 @Module({
   imports: [
@@ -103,6 +108,9 @@ import { Notification } from './modules/notification/notification.entity';
           QuizAttempt,
           EmailOtp,
           Notification,
+          LiveChatRoom,
+          LiveChatMessage,
+          Video,
         ],
         synchronize: config.get<boolean>('database.synchronize'),
         migrationsRun: process.env.NODE_ENV === 'production',
@@ -130,6 +138,8 @@ import { Notification } from './modules/notification/notification.entity';
     AiModule,
     QuizModule,
     NotificationModule,
+    LiveChatModule,
+    VideoModule,
     TypeOrmModule.forFeature([
       User,
       Course,

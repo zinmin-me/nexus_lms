@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { Toaster } from 'sonner';
 import './globals.css';
 import { AuthProvider } from '@/contexts/auth-context';
+import { SocketProvider } from '@/contexts/socket-context';
 import { I18nProvider } from '@/components/i18n/i18n-provider';
 import { ThemeProvider } from '@/contexts/theme-context';
 
@@ -17,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Nexus LMS - Learning Management System',
+  title: 'Ulearn Academy',
   description: 'Modern learning management system for educators and students',
 };
 
@@ -56,7 +57,9 @@ export default function RootLayout({
         <ThemeProvider>
           <I18nProvider>
             <AuthProvider>
-              {children}
+              <SocketProvider>
+                {children}
+              </SocketProvider>
             </AuthProvider>
           </I18nProvider>
         </ThemeProvider>

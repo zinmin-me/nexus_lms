@@ -1,6 +1,6 @@
 {
   "nav": {
-    "appName": "Nexus LMS",
+    "appName": "Ulearn Academy",
     "login": "လော့ဂ်အင်",
     "signUp": "အကောင့်ဖွင့်ရန်",
     "logout": "ထွက်ရန်",
@@ -103,7 +103,8 @@
     "roleStudent": "ကျောင်းသား",
     "roleSuperAdmin": "စူပါ အက်ဒ်မင်း",
     "profile": "ပရိုဖိုင်",
-    "ratings": "အဆင့်သတ်မှတ်မှု စီမံခန့်ခွဲမှု"
+    "ratings": "အဆင့်သတ်မှတ်မှု စီမံခန့်ခွဲမှု",
+    "chat": "ချက်တင်"
   },
   "panel": {
     "loadingDashboard": "ဒက်ရှ်ဘုတ် ဖွင့်နေသည်...",

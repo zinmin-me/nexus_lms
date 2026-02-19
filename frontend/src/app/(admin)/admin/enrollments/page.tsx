@@ -195,7 +195,7 @@ export default function AdminEnrollmentsPage() {
         <button
           type="button"
           onClick={openAddModal}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          className="w-full shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto"
         >
           {t('panel.addEnrollment')}
         </button>
@@ -264,7 +264,86 @@ export default function AdminEnrollmentsPage() {
             {t('panel.noEnrollmentsFound')}
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Mobile/Tablet Card Layout */}
+          <div className="space-y-4 md:hidden">
+            {enrollments.map((enrollment) => (
+              <div
+                key={enrollment.id}
+                className="rounded-lg border border-slate-200 p-4 dark:border-slate-700"
+              >
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium text-slate-900 dark:text-slate-50">
+                      {enrollment.studentName || enrollment.studentEmail}
+                    </div>
+                    {enrollment.studentName && (
+                      <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+                        {enrollment.studentEmail}
+                      </div>
+                    )}
+                  </div>
+                  <span
+                    className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${getStatusColor(enrollment.status)}`}
+                  >
+                    {enrollment.status.charAt(0).toUpperCase() +
+                      enrollment.status.slice(1)}
+                  </span>
+                </div>
+                <div className="mb-3">
+                  <div className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                    {enrollment.courseTitle}
+                  </div>
+                  {enrollment.courseInstructor && (
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      by {enrollment.courseInstructor}
+                    </div>
+                  )}
+                </div>
+                <div className="mb-3">
+                  <div className="mb-1 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span>{t('panel.progress')}</span>
+                    <span className="font-medium">{enrollment.progress}%</span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                    <div
+                      className="h-full bg-blue-600 transition-all dark:bg-blue-500"
+                      style={{ width: `${enrollment.progress}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                  <span>Enrolled: {new Date(enrollment.createdAt).toLocaleDateString()}</span>
+                  <span>
+                    Last Accessed:{' '}
+                    {enrollment.lastAccessedAt
+                      ? new Date(enrollment.lastAccessedAt).toLocaleDateString()
+                      : '-'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(enrollment)}
+                    className="rounded-md bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  >
+                    {t('panel.edit')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(enrollment)}
+                    disabled={updatingId === enrollment.id}
+                    className="rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:text-red-300 dark:hover:bg-red-900/50 disabled:opacity-60"
+                  >
+                    {t('panel.delete')}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table Layout */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
               <thead>
                 <tr className="bg-slate-50 dark:bg-slate-800/60">
@@ -371,13 +450,14 @@ export default function AdminEnrollmentsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
       {/* Add Enrollment Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 px-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl dark:bg-slate-900">
+        <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/40 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-xl bg-white p-4 shadow-2xl dark:bg-slate-900 sm:p-6">
             <h2 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">
               {t('panel.addEnrollment')}
             </h2>
@@ -460,8 +540,8 @@ export default function AdminEnrollmentsPage() {
 
       {/* Edit Enrollment Modal */}
       {isEditModalOpen && editingEnrollment && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 px-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl dark:bg-slate-900">
+        <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/40 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-xl bg-white p-4 shadow-2xl dark:bg-slate-900 sm:p-6">
             <h2 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">
               {t('panel.editEnrollment')}
             </h2>

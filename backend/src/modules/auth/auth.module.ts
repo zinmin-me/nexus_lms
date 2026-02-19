@@ -8,6 +8,7 @@ import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { UserModule } from '../user/user.module';
+import { LiveChatModule } from '../live-chat/live-chat.module';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
 import { AuthController } from './auth.controller';
@@ -22,6 +23,7 @@ import { EmailService } from './email.service';
 @Module({
   imports: [
     UserModule,
+    LiveChatModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
     TypeOrmModule.forFeature([RefreshToken, UserSession, EmailOtp]),
     JwtModule.registerAsync({

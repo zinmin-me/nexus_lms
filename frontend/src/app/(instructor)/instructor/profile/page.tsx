@@ -141,13 +141,13 @@ export default function InstructorProfilePage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
           My Profile
         </h1>
         <Link
           href="/instructor/profile/edit"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          className="w-full rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto"
         >
           Edit Profile
         </Link>
@@ -155,12 +155,12 @@ export default function InstructorProfilePage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Profile Information */}
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-4 text-xl font-semibold text-slate-900 dark:text-slate-50">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-xl">
             Profile Information
           </h2>
           
-          <div className="flex flex-col sm:flex-row gap-12">
+          <div className="flex flex-col gap-4 sm:flex-row sm:gap-8">
             {/* Profile Image */}
             <div className="flex flex-col items-center sm:items-start">
               <input
@@ -184,10 +184,10 @@ export default function InstructorProfilePage() {
                   <img
                     src={profileImageUrl}
                     alt="Profile"
-                    className="h-32 w-32 rounded-full object-cover border-4 border-slate-200 dark:border-slate-700 transition-opacity group-hover:opacity-80"
+                    className="h-24 w-24 rounded-full object-cover border-4 border-slate-200 dark:border-slate-700 transition-opacity group-hover:opacity-80 sm:h-32 sm:w-32"
                   />
                 ) : (
-                  <div className="flex h-32 w-32 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-4xl font-bold text-white border-4 border-slate-200 dark:border-slate-700 transition-opacity group-hover:opacity-80">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-3xl font-bold text-white border-4 border-slate-200 dark:border-slate-700 transition-opacity group-hover:opacity-80 sm:h-32 sm:w-32 sm:text-4xl">
                     {user?.fullName?.[0]?.toUpperCase() || user?.email[0]?.toUpperCase()}
                   </div>
                 )}
@@ -275,48 +275,48 @@ export default function InstructorProfilePage() {
         </div>
 
         {/* Teaching Statistics */}
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-4 text-xl font-semibold text-slate-900 dark:text-slate-50">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-xl">
             Teaching Statistics
           </h2>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <div>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
                 Total Courses
               </p>
-              <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+              <p className="text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">
                 {courses.length}
               </p>
             </div>
             <div>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
                 Published Courses
               </p>
-              <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+              <p className="text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">
                 {publishedCourses.length}
               </p>
             </div>
             <div>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
                 Draft Courses
               </p>
-              <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+              <p className="text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">
                 {draftCourses.length}
               </p>
             </div>
             <div>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
                 Total Students
               </p>
-              <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+              <p className="text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">
                 {courses.reduce((sum, course) => sum + (course.studentCount || 0), 0)}
               </p>
             </div>
             <div className="col-span-2">
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
                 Platform Commission
               </p>
-              <p className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+              <p className="text-base font-semibold text-slate-900 dark:text-slate-50 sm:text-lg">
                 {commission
                   ? commission.commissionRate != null
                     ? `${commission.commissionRate.toFixed(2)}%`
@@ -329,8 +329,8 @@ export default function InstructorProfilePage() {
 
         {/* About Me */}
         {profile?.aboutMe && (
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:col-span-2">
-            <h2 className="mb-4 text-xl font-semibold text-slate-900 dark:text-slate-50">
+          <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:col-span-2 sm:p-6">
+            <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-xl">
               About Me
             </h2>
             <div className="prose prose-slate dark:prose-invert max-w-none">
@@ -346,8 +346,8 @@ export default function InstructorProfilePage() {
           profile?.education ||
           profile?.certifications ||
           profile?.teachingFocus) && (
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:col-span-2">
-            <h2 className="mb-4 text-xl font-semibold text-slate-900 dark:text-slate-50">
+          <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:col-span-2 sm:p-6">
+            <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-xl">
               Professional Background
             </h2>
             <div className="space-y-3">
@@ -423,8 +423,8 @@ export default function InstructorProfilePage() {
         )}
 
         {/* My Courses */}
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:col-span-2">
-          <h2 className="mb-4 text-xl font-semibold text-slate-900 dark:text-slate-50">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:col-span-2 sm:p-6">
+          <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-xl">
             {t('panel.instructorMyCourses')} ({courses.length})
           </h2>
           <div className="space-y-3">
@@ -436,13 +436,13 @@ export default function InstructorProfilePage() {
               courses.map((course) => (
                 <div
                   key={course.id}
-                  className="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800"
+                  className="flex flex-col gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex-1">
-                    <p className="font-medium text-slate-900 dark:text-slate-50">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-50 sm:text-base">
                       {course.title}
                     </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                       Status: {course.status.charAt(0).toUpperCase() + course.status.slice(1)} • Students: {course.studentCount || 0} • Sections: {courseSectionCounts[course.id] || 0} • Created:{' '}
                       {format(new Date(course.createdAt), 'MMM d, yyyy')}
                     </p>

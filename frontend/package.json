@@ -26,11 +26,13 @@
     "embla-carousel-react": "^8.6.0",
     "i18next": "^25.8.0",
     "lowlight": "^3.3.0",
+    "lucide-react": "^0.574.0",
     "next": "16.1.4",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-i18next": "^16.5.3",
     "recharts": "^3.7.0",
+    "socket.io-client": "^4.8.3",
     "sonner": "^2.0.7",
     "swiper": "^12.1.0"
   },

@@ -115,30 +115,30 @@ export default function StudentDashboardPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
           {t('panel.studentWelcome', { name: displayName })}
         </h1>
-        <p className="mt-2 text-slate-600 dark:text-slate-300">
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 sm:mt-2 sm:text-base">
           {t('panel.studentSubtitle')}
         </p>
       </div>
 
       {/* Continue Learning Section */}
       {continueLearning ? (
-        <div className="rounded-lg border border-slate-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-6 shadow-sm dark:border-slate-800 dark:from-emerald-900/20 dark:to-teal-900/20">
-          <div className="flex items-start justify-between">
+        <div className="rounded-lg border border-slate-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 shadow-sm dark:border-slate-800 dark:from-emerald-900/20 dark:to-teal-900/20 sm:p-6">
+          <div>
             <div className="flex-1">
-              <h2 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">
+              <h2 className="mb-2 text-base font-semibold text-slate-900 dark:text-slate-50 sm:text-lg">
                 {t('panel.continueLearning')}
               </h2>
-              <div className="mb-4 flex items-center gap-4">
+              <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
                 <CourseThumbnail
                   src={continueLearning.courseThumbnail}
                   alt={continueLearning.courseTitle}
                   size="md"
                 />
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 sm:text-lg">
                     {continueLearning.courseTitle}
                   </h3>
                   {continueLearning.lastLessonTitle && (
@@ -164,7 +164,7 @@ export default function StudentDashboardPage() {
               </div>
               <Link
                 href={getResumeUrl(continueLearning)}
-                className="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-6 py-3 font-medium text-white transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-6 py-3 font-medium text-white transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 sm:w-auto"
               >
                 <span>▶</span>
                 <span>{continueLearning.hasProgress ? t('panel.resumeLearning') : t('panel.startLearning')}</span>
@@ -173,7 +173,7 @@ export default function StudentDashboardPage() {
           </div>
         </div>
       ) : (
-        <div className="rounded-lg border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <div className="mb-4 text-6xl">🎓</div>
           <h2 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">
             {t('panel.readyToStart')}
@@ -194,8 +194,8 @@ export default function StudentDashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* My Courses - Takes 2 columns */}
         <div className="lg:col-span-2">
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
+          <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-lg">
               {t('panel.myCourses')}
             </h2>
 
@@ -263,8 +263,8 @@ export default function StudentDashboardPage() {
         {/* Sidebar - Progress, Reminders, Notifications */}
         <div className="space-y-6">
           {/* Progress & Achievements */}
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
+          <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-lg">
               {t('panel.progressAchievements')}
             </h2>
             <div className="space-y-4">
@@ -287,9 +287,9 @@ export default function StudentDashboardPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 pt-2">
-                <div className="rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
-                  <div className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+              <div className="grid grid-cols-2 gap-3 pt-2 sm:gap-4">
+                <div className="rounded-md border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800 sm:p-3">
+                  <div className="text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">
                     {progressAchievements.completedCoursesCount}
                   </div>
                   <div className="text-xs text-slate-600 dark:text-slate-400">
@@ -334,8 +334,8 @@ export default function StudentDashboardPage() {
 
           {/* Learning Reminders */}
           {learningReminders.length > 0 && (
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
+            <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+              <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-lg">
                 {t('panel.learningReminders')}
               </h2>
               <div className="space-y-3">
@@ -366,8 +366,8 @@ export default function StudentDashboardPage() {
 
           {/* Notifications */}
           {notifications.length > 0 && (
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
+            <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+              <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-lg">
                 {t('panel.notifications')}
               </h2>
               <div className="space-y-3">
@@ -407,15 +407,15 @@ function CourseCardComponent({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-4 rounded-md border border-slate-200 bg-slate-50 p-4 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700">
-      <Link href={getCourseActionUrl(course)} className="flex min-w-0 flex-1 items-center gap-4">
+    <div className="flex flex-col gap-3 rounded-md border border-slate-200 bg-slate-50 p-3 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
+      <Link href={getCourseActionUrl(course)} className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
         <CourseThumbnail
           src={course.courseThumbnail}
           alt={course.courseTitle}
           size="sm"
         />
         <div className="min-w-0 flex-1">
-          <h4 className="font-medium text-slate-900 dark:text-slate-50">
+          <h4 className="text-sm font-medium text-slate-900 dark:text-slate-50 sm:text-base">
             {course.courseTitle}
           </h4>
           <div className="mt-1">

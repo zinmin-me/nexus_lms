@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/auth-context';
+import { useSocket } from '@/contexts/socket-context';
 import { API_BASE_URL } from '@/lib/api/api';
 import { usePlatformSettings, getLogoUrl } from '@/hooks/use-platform-settings';
 
@@ -19,6 +20,7 @@ const navigation: NavItem[] = [
   { nameKey: 'sidebar.myCourses', href: '/student/courses', icon: '📚' },
   { nameKey: 'sidebar.wallet', href: '/student/wallet', icon: '💳' },
   { nameKey: 'sidebar.orderHistory', href: '/student/orders', icon: '🛒' },
+  { nameKey: 'sidebar.chat', href: '/student/chat', icon: '💬' },
 ];
 
 interface StudentSidebarProps {
@@ -34,6 +36,7 @@ export function StudentSidebar({ open, onClose }: StudentSidebarProps) {
   const { user, logout } = useAuth();
   const { t } = useTranslation();
   const { name: platformName, logoUrl } = usePlatformSettings();
+  const { unreadCount } = useSocket();
 
   const handleLogout = async () => {
     await logout();
@@ -75,39 +78,6 @@ export function StudentSidebar({ open, onClose }: StudentSidebarProps) {
         )}
       </div>
 
-      {/* User Info */}
-      <Link
-        href="/student/profile"
-        onClick={handleNavClick}
-        className={`border-b border-slate-200 px-4 py-4 transition-colors dark:border-slate-800 ${
-          pathname === '/student/profile' || pathname?.startsWith('/student/profile/')
-            ? 'bg-emerald-50 dark:bg-emerald-900/20'
-            : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
-        }`}
-      >
-        <div className="flex items-center gap-3">
-          {user?.profileImageUrl ? (
-            <img
-              src={`${API_BASE_URL}${user.profileImageUrl}`}
-              alt={t('sidebar.profile')}
-              className="h-10 w-10 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700"
-            />
-          ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 text-sm font-bold text-white">
-              {user?.fullName?.[0]?.toUpperCase() || user?.email[0]?.toUpperCase()}
-            </div>
-          )}
-          <div className="flex-1 overflow-hidden">
-            <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">
-              {user?.fullName || user?.email}
-            </p>
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-              {t('sidebar.roleStudent')}
-            </p>
-          </div>
-        </div>
-      </Link>
-
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto space-y-1 px-3 py-4">
         {navigation.map((item) => {
@@ -128,7 +98,12 @@ export function StudentSidebar({ open, onClose }: StudentSidebarProps) {
               }`}
             >
               <span className="text-lg">{item.icon}</span>
-              <span>{t(item.nameKey)}</span>
+              <span className="flex-1">{t(item.nameKey)}</span>
+              {item.nameKey === 'sidebar.chat' && unreadCount > 0 && (
+                <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm animate-pulse-short">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
             </Link>
           );
         })}
@@ -136,6 +111,37 @@ export function StudentSidebar({ open, onClose }: StudentSidebarProps) {
 
       {/* Footer */}
       <div className="border-t border-slate-200 p-4 dark:border-slate-800">
+        {/* User Info */}
+        <Link
+          href="/student/profile"
+          onClick={handleNavClick}
+          className={`mb-3 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors ${
+            pathname === '/student/profile' || pathname?.startsWith('/student/profile/')
+              ? 'bg-emerald-50 dark:bg-emerald-900/20'
+              : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+          }`}
+        >
+          {user?.profileImageUrl ? (
+            <img
+              src={`${API_BASE_URL}${user.profileImageUrl}`}
+              alt={t('sidebar.profile')}
+              className="h-10 w-10 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700"
+            />
+          ) : (
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 text-sm font-bold text-white">
+              {user?.fullName?.[0]?.toUpperCase() || user?.email[0]?.toUpperCase()}
+            </div>
+          )}
+          <div className="flex-1 overflow-hidden">
+            <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+              {user?.fullName || user?.email}
+            </p>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+              {t('sidebar.roleStudent')}
+            </p>
+          </div>
+        </Link>
+        <div className="mb-3 border-t border-slate-200 dark:border-slate-700" />
         <button
           type="button"
           onClick={handleLogout}

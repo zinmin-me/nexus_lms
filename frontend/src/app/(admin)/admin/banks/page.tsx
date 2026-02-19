@@ -425,16 +425,18 @@ export default function AdminBanksPage() {
                   {bank.isActive ? t('panel.active') : t('panel.inactive')}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800">
+              <div className="space-y-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800">
                 <div>
                   <div className="text-xs text-slate-500 dark:text-slate-400">{t('panel.accountNumber')}</div>
-                  <div className="text-sm font-medium text-slate-900 dark:text-slate-50">{bank.accountNumber}</div>
+                  <div className="break-all text-sm font-medium text-slate-900 dark:text-slate-50">{bank.accountNumber}</div>
                 </div>
+                {bank.accountHolder && (
+                  <div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">{t('panel.accountHolder')}</div>
+                    <div className="text-sm font-medium text-slate-900 dark:text-slate-50">{bank.accountHolder}</div>
+                  </div>
+                )}
                 <div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">{t('panel.accountHolder')}</div>
-                  <div className="text-sm font-medium text-slate-900 dark:text-slate-50">{bank.accountHolder}</div>
-                </div>
-                <div className="col-span-2">
                   <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
                     {bank.currency || 'USDT'}
                   </span>
@@ -477,8 +479,8 @@ export default function AdminBanksPage() {
 
       {/* Add Bank Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-lg border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               {t('panel.addBank')}
             </h2>
@@ -653,8 +655,8 @@ export default function AdminBanksPage() {
 
       {/* Edit Bank Modal */}
       {isEditModalOpen && editingBank && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-lg border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               {t('panel.editBank')}
             </h2>

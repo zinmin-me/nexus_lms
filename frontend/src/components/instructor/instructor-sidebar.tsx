@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/auth-context';
+import { useSocket } from '@/contexts/socket-context';
 import { API_BASE_URL } from '@/lib/api/api';
 import { usePlatformSettings, getLogoUrl } from '@/hooks/use-platform-settings';
 
@@ -18,6 +19,7 @@ const navigation: NavItem[] = [
   { nameKey: 'sidebar.courses', href: '/instructor/courses', icon: '📚' },
   { nameKey: 'sidebar.students', href: '/instructor/students', icon: '👥' },
   { nameKey: 'sidebar.earnings', href: '/instructor/earnings', icon: '💰' },
+  { nameKey: 'sidebar.chat', href: '/instructor/chat', icon: '💬' },
 ];
 
 interface InstructorSidebarProps {
@@ -33,6 +35,7 @@ export function InstructorSidebar({ open, onClose }: InstructorSidebarProps) {
   const { user, logout } = useAuth();
   const { t } = useTranslation();
   const { name: platformName, logoUrl } = usePlatformSettings();
+  const { unreadCount } = useSocket();
 
   const handleLogout = async () => {
     await logout();
@@ -74,17 +77,49 @@ export function InstructorSidebar({ open, onClose }: InstructorSidebarProps) {
         )}
       </div>
 
-      {/* User Info */}
-      <Link
-        href="/instructor/profile"
-        onClick={handleNavClick}
-        className={`border-b border-slate-200 px-4 py-4 transition-colors dark:border-slate-800 ${
-          pathname === '/instructor/profile' || pathname?.startsWith('/instructor/profile/')
-            ? 'bg-indigo-50 dark:bg-indigo-900/20'
-            : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
-        }`}
-      >
-        <div className="flex items-center gap-3">
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto space-y-1 px-3 py-4">
+        {navigation.map((item) => {
+          const isRootInstructor = item.href === '/instructor';
+          const isActive = isRootInstructor
+            ? pathname === item.href
+            : pathname === item.href || pathname?.startsWith(item.href + '/');
+
+          return (
+            <Link
+              key={item.nameKey}
+              href={item.href}
+              onClick={handleNavClick}
+              className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              <span className="text-lg">{item.icon}</span>
+              <span className="flex-1">{t(item.nameKey)}</span>
+              {item.nameKey === 'sidebar.chat' && unreadCount > 0 && (
+                <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm animate-pulse-short">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Footer */}
+      <div className="border-t border-slate-200 p-4 dark:border-slate-800">
+        {/* User Info */}
+        <Link
+          href="/instructor/profile"
+          onClick={handleNavClick}
+          className={`mb-3 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors ${
+            pathname === '/instructor/profile' || pathname?.startsWith('/instructor/profile/')
+              ? 'bg-indigo-50 dark:bg-indigo-900/20'
+              : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+          }`}
+        >
           {user?.profileImageUrl ? (
             <img
               src={`${API_BASE_URL}${user.profileImageUrl}`}
@@ -107,37 +142,8 @@ export function InstructorSidebar({ open, onClose }: InstructorSidebarProps) {
                user?.role?.toUpperCase()}
             </p>
           </div>
-        </div>
-      </Link>
-
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto space-y-1 px-3 py-4">
-        {navigation.map((item) => {
-          const isRootInstructor = item.href === '/instructor';
-          const isActive = isRootInstructor
-            ? pathname === item.href
-            : pathname === item.href || pathname?.startsWith(item.href + '/');
-
-          return (
-            <Link
-              key={item.nameKey}
-              href={item.href}
-              onClick={handleNavClick}
-              className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
-                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-              }`}
-            >
-              <span className="text-lg">{item.icon}</span>
-              <span>{t(item.nameKey)}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Footer */}
-      <div className="border-t border-slate-200 p-4 dark:border-slate-800">
+        </Link>
+        <div className="mb-3 border-t border-slate-200 dark:border-slate-700" />
         <button
           type="button"
           onClick={handleLogout}

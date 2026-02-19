@@ -17,6 +17,7 @@ import { JwtPayload } from './jwt.strategy';
 import { UserSessionService } from '../student/user-session.service';
 import { EmailOtp } from './email-otp.entity';
 import { EmailService } from './email.service';
+import { LiveChatGateway } from '../live-chat/live-chat.gateway';
 
 export interface TokenPair {
   accessToken: string;
@@ -40,6 +41,7 @@ export class AuthService {
     @InjectRepository(EmailOtp)
     private readonly emailOtps: Repository<EmailOtp>,
     private readonly emailService: EmailService,
+    private readonly liveChatGateway: LiveChatGateway,
   ) {}
 
   async validateUser(email: string, password: string): Promise<User> {
@@ -66,6 +68,12 @@ export class AuthService {
     }
     const tokenPair = await this.generateTokenPair(user);
     
+    // Store active token in database to enforce single session
+    await this.users.updateActiveToken(user.id, tokenPair.accessToken);
+
+    // Force disconnect old sessions
+    this.liveChatGateway.disconnectUser(user.id);
+
     // Create user session for tracking login
     await this.sessionService.createOrUpdateSession(
       user.id,

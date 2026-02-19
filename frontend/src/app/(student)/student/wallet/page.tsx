@@ -158,29 +158,44 @@ export default function WalletPage() {
   };
 
   const handleCopyAccountNumber = async (accountNumber: string) => {
-    try {
-      await navigator.clipboard.writeText(accountNumber);
-      setCopied(true);
-      toast.success(t('panel.studentAccountNumberCopied'));
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy account number:', err);
-      const textArea = document.createElement('textarea');
-      textArea.value = accountNumber;
-      textArea.style.position = 'fixed';
-      textArea.style.opacity = '0';
-      document.body.appendChild(textArea);
-      textArea.select();
+    // 1. Try Clipboard API if available (in secure contexts)
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
-        document.execCommand('copy');
+        await navigator.clipboard.writeText(accountNumber);
         setCopied(true);
         toast.success(t('panel.studentAccountNumberCopied'));
         setTimeout(() => setCopied(false), 2000);
-      } catch (fallbackErr) {
-        console.error('Fallback copy failed:', fallbackErr);
-        toast.error(t('panel.studentFailedToCopyAccountNumber'));
+        return;
+      } catch (err) {
+        console.error('Clipboard API failed, using fallback:', err);
       }
+    }
+
+    // 2. Fallback using execCommand('copy')
+    try {
+      const textArea = document.createElement('textarea');
+      textArea.value = accountNumber;
+      // Ensure element is not visible but part of DOM
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      textArea.style.top = '0';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      
+      const successful = document.execCommand('copy');
       document.body.removeChild(textArea);
+      
+      if (successful) {
+        setCopied(true);
+        toast.success(t('panel.studentAccountNumberCopied'));
+        setTimeout(() => setCopied(false), 2000);
+      } else {
+         throw new Error('Copy command failed');
+      }
+    } catch (err) {
+      console.error('Fallback copy failed:', err);
+      toast.error(t('panel.studentFailedToCopyAccountNumber'));
     }
   };
 
@@ -288,31 +303,31 @@ export default function WalletPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
+      <h1 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50 sm:mb-6 sm:text-2xl md:text-3xl">
         {t('panel.studentWallet')}
       </h1>
 
       {/* Current Wallet Balances */}
-      <div className="mb-6 rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:mb-6 sm:p-6">
         <h2 className="mb-4 text-sm font-medium text-slate-600 dark:text-slate-400">
           {t('panel.studentCurrentWalletBalance')}
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
           <div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">MMK Balance</p>
-            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <p className="text-lg font-bold text-blue-600 dark:text-blue-400 sm:text-2xl">
               {walletBalances ? formatCurrency(walletBalances.MMK, 'MMK', 0) : '0 K'}
             </p>
           </div>
           <div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Baht Balance</p>
-            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <p className="text-lg font-bold text-blue-600 dark:text-blue-400 sm:text-2xl">
               {walletBalances ? formatCurrency(walletBalances.Baht, 'Baht', 2) : '฿0.00'}
             </p>
           </div>
           <div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">USDT Balance</p>
-            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <p className="text-lg font-bold text-blue-600 dark:text-blue-400 sm:text-2xl">
               {walletBalances ? formatCurrency(walletBalances.USDT, 'USDT', 2) : '₮0.00'}
             </p>
           </div>
@@ -320,8 +335,8 @@ export default function WalletPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-6 border-b border-slate-200 dark:border-slate-800">
-        <nav className="-mb-px flex space-x-8">
+      <div className="mb-4 border-b border-slate-200 dark:border-slate-800 sm:mb-6">
+        <nav className="-mb-px flex space-x-4 sm:space-x-8">
           <button
             onClick={() => setActiveTab('top-up')}
             className={`whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium ${
@@ -394,8 +409,8 @@ export default function WalletPage() {
 
           <div className="space-y-6">
             {/* Currency and Bank Selection */}
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="mb-4 text-xl font-semibold text-slate-900 dark:text-slate-50">
+            <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+              <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-xl">
                 {t('panel.studentSelectBank')}
               </h2>
                   {/* Currency Selection - Tabs */}
@@ -403,7 +418,7 @@ export default function WalletPage() {
                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
                       Select Currency *
                     </label>
-                    <div className="flex gap-2 border-b border-slate-200 dark:border-slate-700">
+                    <div className="flex flex-wrap gap-1 border-b border-slate-200 dark:border-slate-700 sm:gap-2">
                       {(['MMK', 'Baht', 'USDT'] as const).map((currency) => (
                         <button
                           key={currency}
@@ -419,13 +434,14 @@ export default function WalletPage() {
                             }));
                             setSelectedBank(null);
                           }}
-                          className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 ${
+                          className={`px-2.5 py-2 text-xs font-medium transition-colors border-b-2 sm:px-4 sm:text-sm ${
                             selectedCurrency === currency
                               ? 'border-blue-500 text-blue-600 dark:text-blue-400'
                               : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 dark:text-slate-400 dark:hover:text-slate-300'
                           }`}
                         >
-                          {currency === 'MMK' ? 'MMK (Myanmar Kyat)' : currency === 'Baht' ? 'Baht (Thai Baht)' : 'USDT (Tether)'}
+                          <span className="sm:hidden">{currency}</span>
+                          <span className="hidden sm:inline">{currency === 'MMK' ? 'MMK (Myanmar Kyat)' : currency === 'Baht' ? 'Baht (Thai Baht)' : 'USDT (Tether)'}</span>
                         </button>
                       ))}
                     </div>
@@ -584,8 +600,8 @@ export default function WalletPage() {
             </div>
 
             {/* Payment Form */}
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="mb-4 text-xl font-semibold text-slate-900 dark:text-slate-50">
+            <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+              <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-xl">
                 Payment Details
               </h2>
               <form onSubmit={handleSubmit} className="space-y-6">

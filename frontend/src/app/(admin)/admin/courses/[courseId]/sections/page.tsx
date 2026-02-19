@@ -16,6 +16,7 @@ import {
   closestCenter,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   DragEndEvent,
@@ -62,12 +63,12 @@ function SortableSectionItem({
     <div
       ref={setNodeRef}
       style={style}
-      className="flex items-center gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:gap-4"
     >
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+        className="hidden cursor-grab text-slate-400 hover:text-slate-600 active:cursor-grabbing dark:text-slate-500 dark:hover:text-slate-300 sm:block"
       >
         <svg
           className="h-6 w-6"
@@ -83,8 +84,28 @@ function SortableSectionItem({
           />
         </svg>
       </div>
-      <div className="flex-1">
-        <div className="flex items-center gap-3">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Mobile drag handle */}
+          <div
+            {...attributes}
+            {...listeners}
+            className="cursor-grab text-slate-400 hover:text-slate-600 active:cursor-grabbing dark:text-slate-500 dark:hover:text-slate-300 sm:hidden"
+          >
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 8h16M4 16h16"
+              />
+            </svg>
+          </div>
           <h3 className="font-semibold text-slate-900 dark:text-slate-50">
             {section.title}
           </h3>
@@ -108,7 +129,7 @@ function SortableSectionItem({
             <RichTextRenderer content={section.description} />
           </div>
         )}
-        <div className="mt-2 flex items-center gap-4">
+        <div className="mt-2 flex flex-wrap items-center gap-2 sm:gap-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Order: {section.order} • Lessons: {section.lessonCount || 0}
           </p>
@@ -120,10 +141,10 @@ function SortableSectionItem({
           </Link>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center">
         <button
           onClick={() => onTogglePublish(section)}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+          className={`rounded-md px-3 py-2 text-sm font-medium sm:py-1.5 ${
             section.isPublished
               ? 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300'
               : 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300'
@@ -133,13 +154,13 @@ function SortableSectionItem({
         </button>
         <button
           onClick={() => onEdit(section)}
-          className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+          className="rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 sm:py-1.5"
         >
           Edit
         </button>
         <button
           onClick={() => onDelete(section)}
-          className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700"
+          className="rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700 sm:py-1.5"
         >
           Delete
         </button>
@@ -170,6 +191,12 @@ export default function AdminCourseSectionsPage() {
 
   const sensors = useSensors(
     useSensor(PointerSensor),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 250,
+        tolerance: 5,
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -378,26 +405,26 @@ export default function AdminCourseSectionsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
           <button
             onClick={() => router.push('/admin/courses')}
             className="mb-2 text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400"
           >
             ← Back to Courses
           </button>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
             {t('panel.manageSections')}
           </h1>
           {course && (
-            <p className="mt-2 text-slate-600 dark:text-slate-400">
+            <p className="mt-1 truncate text-sm text-slate-600 dark:text-slate-400 sm:mt-2 sm:text-base">
               Course: {course.title}
             </p>
           )}
         </div>
         <button
           onClick={openCreateModal}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          className="w-full shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto"
         >
           + Add Section
         </button>
@@ -443,8 +470,8 @@ export default function AdminCourseSectionsPage() {
 
       {/* Create/Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-2xl font-bold text-slate-900 dark:text-slate-50">
               {editingSection ? t('panel.editSection') : t('panel.createSection')}
             </h2>

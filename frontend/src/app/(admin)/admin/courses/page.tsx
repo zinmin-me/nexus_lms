@@ -580,8 +580,8 @@ export default function AdminCoursesPage() {
 
       {/* Create / Edit Course Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 px-4">
-          <div className="w-full max-w-2xl rounded-xl bg-white p-6 shadow-2xl dark:bg-slate-900">
+        <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/40 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-2xl rounded-xl bg-white p-4 shadow-2xl dark:bg-slate-900 sm:p-6">
             <h2 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">
               {editingCourse ? t('panel.editCourse') : t('panel.addCourse')}
             </h2>

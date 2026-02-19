@@ -81,14 +81,14 @@ export default function AdminDashboardPage() {
   const { metrics, recentActivity, platformInsights, summary } = dashboardData;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
             {t('panel.adminTitle')}
           </h1>
-          <p className="mt-2 text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300 sm:mt-2 sm:text-base">
             {t('panel.adminSubtitle')}
           </p>
         </div>
@@ -106,7 +106,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Performance Metrics */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <MetricCard
           title={t('panel.newEnrollments')}
           value={
@@ -120,7 +120,7 @@ export default function AdminDashboardPage() {
           icon="👥"
           href="/admin/enrollments"
         />
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-slate-600 dark:text-slate-400">{t('panel.revenue')}</p>
@@ -155,7 +155,7 @@ export default function AdminDashboardPage() {
                 {dateRange === 'today' ? t('panel.today') : t('panel.thisMonth')}
               </p>
             </div>
-            <span className="text-3xl">💰</span>
+            <span className="text-2xl sm:text-3xl">💰</span>
           </div>
         </div>
         <MetricCard
@@ -164,7 +164,7 @@ export default function AdminDashboardPage() {
           subtitle={t('panel.overall')}
           icon="✅"
         />
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-slate-600 dark:text-slate-400">{t('panel.platformEarnings')}</p>
@@ -199,13 +199,13 @@ export default function AdminDashboardPage() {
                 {dateRange === 'today' ? t('panel.today') : t('panel.thisMonth')}
               </p>
             </div>
-            <span className="text-3xl">💵</span>
+            <span className="text-2xl sm:text-3xl">💵</span>
           </div>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
         <SummaryCard title={t('panel.totalUsers')} value={summary.totalUsers} href="/admin/users" />
         <SummaryCard title={t('panel.totalCourses')} value={summary.totalCourses} href="/admin/courses" />
         <SummaryCard
@@ -223,9 +223,9 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Charts and Main Content Grid */}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         {/* Row 1: Enrollment Trend */}
-        <div className="flex  flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
+        <div className="flex flex-col rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 lg:col-span-2">
           <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
             {t('panel.enrollmentRevenueTrend')}
           </h2>
@@ -278,7 +278,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Row 1: Revenue Snapshot */}
-        <div className="flex  flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
             {t('panel.revenueSnapshot')}
           </h2>
@@ -387,7 +387,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Row 2: Recent Activity Feed */}
-        <div className="flex h-[41vh] flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2 recent-activity-container">
+        <div className="flex h-[320px] flex-col rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:h-[41vh] sm:p-6 lg:col-span-2 recent-activity-container">
           <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
             {t('panel.recentActivity')}
           </h2>
@@ -407,7 +407,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Row 2: Platform Insights */}
-        <div className="flex min-h-[400px] flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex min-h-[320px] flex-col rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:min-h-[400px] sm:p-6">
           <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
             {t('panel.platformInsights')}
           </h2>
@@ -488,14 +488,14 @@ function MetricCard({
   href?: string;
 }) {
   const content = (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-4">
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-xs text-slate-600 dark:text-slate-400">{title}</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-50">{value}</p>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs text-slate-600 dark:text-slate-400">{title}</p>
+          <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">{value}</p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
         </div>
-        <span className="text-3xl">{icon}</span>
+        <span className="ml-2 text-2xl sm:text-3xl">{icon}</span>
       </div>
     </div>
   );
@@ -517,9 +517,9 @@ function SummaryCard({
   href?: string;
 }) {
   const content = (
-    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <p className="text-xs text-slate-600 dark:text-slate-400">{title}</p>
-      <p className="mt-1 text-xl font-bold text-slate-900 dark:text-slate-50">
+    <div className="rounded-lg border border-slate-200 bg-white p-2.5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-3">
+      <p className="truncate text-xs text-slate-600 dark:text-slate-400">{title}</p>
+      <p className="mt-1 text-base font-bold text-slate-900 dark:text-slate-50 sm:text-xl">
         {value.toLocaleString()}
       </p>
     </div>

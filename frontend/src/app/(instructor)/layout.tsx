@@ -7,24 +7,26 @@ import { LanguageSwitcher } from '@/components/i18n/language-switcher';
 import { ThemeToggle } from '@/components/theme/theme-toggle';
 import { NotificationBell } from '@/components/notifications/notification-bell';
 import { UserRole } from '@/lib/types/auth';
+import { usePathname } from 'next/navigation';
 
 export default function InstructorLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
     <ProtectedRoute
       roles={[UserRole.INSTRUCTOR, UserRole.ADMIN, UserRole.SUPER_ADMIN]}
     >
-      <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-950">
+      <div className="flex h-screen h-[100dvh] overflow-hidden bg-slate-50 dark:bg-slate-950">
         {/* Sidebar: desktop always visible, mobile collapsible drawer */}
         <InstructorSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
         {/* Main content area */}
-        <div className="flex flex-1 flex-col overflow-hidden">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {/* Top header bar */}
           <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white/80 px-4 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/80">
             {/* Hamburger menu – mobile only */}
@@ -64,9 +66,13 @@ export default function InstructorLayout({
 
           {/* Scrollable page content */}
           <main className="flex-1 overflow-y-auto">
-            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-              {children}
-            </div>
+            {pathname?.includes('/chat') ? (
+              <div className="h-full">{children}</div>
+            ) : (
+              <div className="mx-auto max-w-7xl px-4 py-6 pb-10 sm:px-6 sm:pb-6 lg:px-8">
+                {children}
+              </div>
+            )}
           </main>
         </div>
       </div>

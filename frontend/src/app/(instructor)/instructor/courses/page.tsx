@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { coursesApi, type Course } from '@/lib/api/courses';
@@ -121,6 +121,74 @@ export default function InstructorCoursesPage() {
       setLoading(false);
     }
   };
+
+  // Silent refetch: updates data without showing loading spinner
+  const refreshData = useCallback(async () => {
+    if (!user || user.role !== 'instructor') return;
+    try {
+      const [coursesData] = await Promise.all([
+        coursesApi.getAll(),
+      ]);
+      const myCourses = coursesData.filter(
+        (course) => course.instructor.id === user?.id,
+      );
+      setCourses(myCourses);
+
+      // Refresh publish requests
+      const requestsMap: Record<string, CoursePublishRequest> = {};
+      await Promise.all(
+        myCourses.map(async (course) => {
+          try {
+            const request = await coursePublishRequestsApi.getRequestByCourse(course.id);
+            if (request) {
+              requestsMap[course.id] = request;
+            }
+          } catch {
+            // Ignore errors
+          }
+        }),
+      );
+      setPublishRequests(requestsMap);
+
+      // Refresh quiz status for published courses
+      const quizMap: Record<string, boolean> = {};
+      await Promise.all(
+        myCourses
+          .filter((c) => c.status === 'published')
+          .map(async (course) => {
+            try {
+              const res = await quizApi.getByCourse(course.id);
+              quizMap[course.id] = !!res.quiz;
+            } catch {
+              quizMap[course.id] = false;
+            }
+          }),
+      );
+      setCourseHasQuiz(quizMap);
+    } catch {
+      // Silent refresh — don't show errors
+    }
+  }, [user]);
+
+  // Poll every 30 seconds for status changes
+  useEffect(() => {
+    if (authLoading || !user || user.role !== 'instructor' || loading) return;
+    const interval = setInterval(() => {
+      void refreshData();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [authLoading, user, loading, refreshData]);
+
+  // Refetch when tab comes back into focus
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && user?.role === 'instructor') {
+        void refreshData();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [user, refreshData]);
 
   const handleCreateCourse = () => {
     router.push('/instructor/courses/new');

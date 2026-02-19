@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { adminSettingsApi } from '@/lib/api/admin-settings';
 import { API_BASE_URL } from '@/lib/api/api';
 
@@ -8,7 +8,7 @@ interface PlatformSettings {
 }
 
 const defaultSettings: PlatformSettings = {
-  name: 'Nexus LMS',
+  name: 'Ulearn Academy',
   logoUrl: null,
 };
 
@@ -16,46 +16,53 @@ const defaultSettings: PlatformSettings = {
 let cachedSettings: PlatformSettings | null = null;
 let settingsPromise: Promise<PlatformSettings> | null = null;
 
+// Listeners that get notified when cache is cleared
+const listeners = new Set<() => void>();
+
+function fetchPlatformSettings(): Promise<PlatformSettings> {
+  if (settingsPromise) return settingsPromise;
+
+  settingsPromise = adminSettingsApi
+    .getCategoryPublic('platform')
+    .then((data) => {
+      const platformSettings: PlatformSettings = {
+        name: (data['platform.name'] as string) || defaultSettings.name,
+        logoUrl: (data['platform.logoUrl'] as string) || null,
+      };
+      cachedSettings = platformSettings;
+      return platformSettings;
+    })
+    .catch(() => {
+      return defaultSettings;
+    })
+    .finally(() => {
+      settingsPromise = null;
+    });
+
+  return settingsPromise;
+}
+
 export function usePlatformSettings(): PlatformSettings {
   const [settings, setSettings] = useState<PlatformSettings>(cachedSettings || defaultSettings);
 
+  const refresh = useCallback(() => {
+    fetchPlatformSettings().then(setSettings);
+  }, []);
+
   useEffect(() => {
-    // If we have cached settings, use them immediately
+    // On mount, either use cached or fetch
     if (cachedSettings) {
       setSettings(cachedSettings);
-      return;
+    } else {
+      refresh();
     }
 
-    // If a fetch is already in progress, wait for it
-    if (settingsPromise) {
-      settingsPromise.then(setSettings).catch(() => {
-        // On error, use defaults
-        setSettings(defaultSettings);
-      });
-      return;
-    }
-
-    // Fetch settings from public endpoint (no auth required)
-    settingsPromise = adminSettingsApi
-      .getCategoryPublic('platform')
-      .then((data) => {
-        const platformSettings: PlatformSettings = {
-          name: (data['platform.name'] as string) || defaultSettings.name,
-          logoUrl: (data['platform.logoUrl'] as string) || null,
-        };
-        cachedSettings = platformSettings;
-        return platformSettings;
-      })
-      .catch(() => {
-        // On error, use defaults
-        return defaultSettings;
-      })
-      .finally(() => {
-        settingsPromise = null;
-      });
-
-    settingsPromise.then(setSettings);
-  }, []);
+    // Subscribe to cache-clear events so we re-fetch after settings are saved
+    listeners.add(refresh);
+    return () => {
+      listeners.delete(refresh);
+    };
+  }, [refresh]);
 
   return settings;
 }
@@ -74,9 +81,12 @@ export function getLogoUrl(logoUrl: string | null | undefined): string | null {
 }
 
 /**
- * Clear the cache (useful after updating settings)
+ * Clear the cache and notify all subscribers to re-fetch
  */
 export function clearPlatformSettingsCache() {
   cachedSettings = null;
   settingsPromise = null;
+  // Notify all mounted usePlatformSettings hooks to re-fetch
+  listeners.forEach((fn) => fn());
 }
+

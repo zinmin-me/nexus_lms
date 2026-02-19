@@ -173,15 +173,14 @@ export default function AdminSectionsPage() {
       </div>
 
       <div
-        className={`rounded-xl border p-6 shadow-sm ${
-          loading
+        className={`rounded-xl border p-6 shadow-sm ${loading
             ? 'border-blue-200 bg-blue-50/30 dark:border-blue-800 dark:bg-blue-900/10'
             : error
               ? 'border-red-200 bg-red-50/30 dark:border-red-800 dark:bg-red-900/10'
               : sections.length === 0
                 ? 'border-amber-200 bg-amber-50/30 dark:border-amber-800 dark:bg-amber-900/10'
                 : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
-        }`}
+          }`}
       >
         {loading ? (
           <div className="flex items-center justify-center gap-3 py-12">

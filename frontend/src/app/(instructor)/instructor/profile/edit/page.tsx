@@ -209,34 +209,34 @@ export default function InstructorProfileEditPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">
+      <div className="mb-4 sm:mb-6">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
           Edit Profile
         </h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 sm:mt-2">
           Manage your public instructor profile and professional information.
         </p>
       </div>
 
       <div className="space-y-6">
         {/* Profile Photo */}
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-lg">
             Profile Photo
           </h2>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
             {profileImageUrl ? (
               <img
                 src={profileImageUrl}
                 alt="Profile"
-                className="h-24 w-24 rounded-full object-cover"
+                className="h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24"
               />
             ) : (
-              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 text-2xl font-bold text-white">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 text-xl font-bold text-white sm:h-24 sm:w-24 sm:text-2xl">
                 {user?.fullName?.[0]?.toUpperCase() || user?.email[0]?.toUpperCase()}
               </div>
             )}
-            <div>
+            <div className="text-center sm:text-left">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -260,8 +260,8 @@ export default function InstructorProfileEditPage() {
         </div>
 
         {/* Basic Identity */}
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-lg">
             Basic Information
           </h2>
           <div className="space-y-4">
@@ -300,7 +300,7 @@ export default function InstructorProfileEditPage() {
                 className="min-h-[200px]"
               />
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                   Location
@@ -376,12 +376,12 @@ export default function InstructorProfileEditPage() {
         </div>
 
         {/* Professional Background */}
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-lg">
             Professional Background
           </h2>
           <div className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                   Years of Experience
@@ -498,8 +498,8 @@ export default function InstructorProfileEditPage() {
         </div>
 
         {/* Public Profile / Marketing */}
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-lg">
             Public Profile & Marketing
           </h2>
           <div className="space-y-4">
@@ -518,7 +518,7 @@ export default function InstructorProfileEditPage() {
                 Your public profile URL: /instructors/{profileSlug || 'your-slug'}
               </p>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                   LinkedIn URL
@@ -597,12 +597,12 @@ export default function InstructorProfileEditPage() {
         </div>
 
         {/* Save / Cancel */}
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={() => router.push('/instructor/profile')}
             disabled={saving}
-            className="rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="w-full rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto"
           >
             Cancel
           </button>
@@ -610,7 +610,7 @@ export default function InstructorProfileEditPage() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {saving ? 'Saving...' : 'Save Profile'}
           </button>

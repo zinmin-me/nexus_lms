@@ -62,6 +62,9 @@ export class User {
   @Column({ type: 'text', nullable: true })
   deactivationReason?: string | null;
 
+  @Column({ type: 'text', nullable: true })
+  activeToken?: string;
+
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
   walletBalanceMMK!: number; // Wallet balance in Myanmar Kyat
 

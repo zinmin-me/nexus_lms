@@ -50,7 +50,7 @@ export default function LoginPage() {
   // Show loading while checking auth status
   if (isLoading) {
     return (
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8 dark:border-slate-800 dark:bg-slate-900">
         <div className="text-center">{t('auth.loading')}</div>
       </div>
     );
@@ -62,7 +62,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+    <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8 dark:border-slate-800 dark:bg-slate-900">
       <h1 className="mb-2 text-center text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
         {t('auth.signIn')}
       </h1>

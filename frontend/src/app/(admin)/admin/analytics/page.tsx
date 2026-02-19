@@ -75,7 +75,7 @@ export default function AdminAnalyticsPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
           {t('panel.analyticsAndReports')}
         </h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
@@ -90,7 +90,7 @@ export default function AdminAnalyticsPage() {
       )}
 
       {/* Overview cards */}
-      <div className="mb-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
         <OverviewCard
           title={t('panel.totalUsers')}
           value={overview?.totalUsers ?? 0}
@@ -135,7 +135,7 @@ export default function AdminAnalyticsPage() {
 
       {/* Revenue and status breakdown */}
       <div className="mb-8 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
             {t('panel.revenueOverview')}
           </h2>
@@ -157,7 +157,7 @@ export default function AdminAnalyticsPage() {
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
             {t('panel.enrollmentStatusTitle')}
           </h2>
@@ -196,7 +196,7 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* Top courses table */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">
           {t('panel.topCoursesByEnrollment')}
         </h2>
@@ -287,7 +287,7 @@ interface OverviewCardProps {
 
 function OverviewCard({ title, value, loading }: OverviewCardProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 dark:border-slate-800 dark:bg-slate-900">
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
         {title}
       </p>

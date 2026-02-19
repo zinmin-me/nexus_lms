@@ -365,7 +365,7 @@ export default function AdminEarningsPage() {
       {/* Payouts Tab */}
       {activeTab === 'payouts' && (
         <div className="space-y-6">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {(['all', 'requested', 'approved', 'paid'] as const).map((filter) => (
               <button
                 key={filter}
@@ -385,7 +385,105 @@ export default function AdminEarningsPage() {
             ))}
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-slate-200 shadow-sm dark:border-slate-800">
+          {/* Mobile/Tablet Card Layout */}
+          <div className="space-y-4 lg:hidden">
+            {filteredPayouts.length === 0 ? (
+              <div className="py-12 text-center text-slate-600 dark:text-slate-400">
+                No payouts found
+              </div>
+            ) : (
+              filteredPayouts.map((payout) => (
+                <div
+                  key={payout.id}
+                  className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-slate-900 dark:text-slate-50">
+                        {payout.instructorName}
+                      </p>
+                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                        {payout.instructorEmail}
+                      </p>
+                    </div>
+                    {getStatusBadge(payout.status)}
+                  </div>
+                  <div className="mb-3 space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-slate-500 dark:text-slate-400">{t('panel.amount')}:</span>
+                      <span className="font-semibold text-slate-900 dark:text-slate-50">
+                        {payout.amountByCurrency
+                          ? renderUsedCurrencies(payout.amountByCurrency) || '-'
+                          : formatCurrency(payout.amount, currency, precision)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500 dark:text-slate-400">{t('panel.date')}:</span>
+                      <span className="text-slate-700 dark:text-slate-300">
+                        {format(new Date(payout.createdAt), 'MMM dd, yyyy')}
+                      </span>
+                    </div>
+                    {payout.paymentMethod && (
+                      <div className="flex justify-between">
+                        <span className="text-slate-500 dark:text-slate-400">{t('panel.paymentMethod')}:</span>
+                        <span className="text-slate-700 dark:text-slate-300">
+                          {payout.paymentMethod}
+                        </span>
+                      </div>
+                    )}
+                    {payout.paymentReference && (
+                      <div className="flex justify-between">
+                        <span className="text-slate-500 dark:text-slate-400">{t('panel.reference')}:</span>
+                        <span className="break-all font-mono text-slate-700 dark:text-slate-300">
+                          {payout.paymentReference}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  {(payout.status === 'requested' || payout.status === 'approved') && (
+                    <div className="grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+                      {payout.status === 'requested' && (
+                        <>
+                          <button
+                            onClick={() => {
+                              setSelectedPayout(payout);
+                              setShowApproveModal(true);
+                            }}
+                            className="rounded-md bg-green-50 px-3 py-2 text-sm font-semibold text-green-700 hover:bg-green-100 dark:bg-green-900/30 dark:text-green-300 dark:hover:bg-green-900/50"
+                          >
+                            {t('panel.approve')}
+                          </button>
+                          <button
+                            onClick={() => {
+                              setSelectedPayout(payout);
+                              setShowRejectModal(true);
+                            }}
+                            className="rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 dark:bg-red-900/30 dark:text-red-300 dark:hover:bg-red-900/50"
+                          >
+                            {t('panel.reject')}
+                          </button>
+                        </>
+                      )}
+                      {payout.status === 'approved' && (
+                        <button
+                          onClick={() => {
+                            setSelectedPayout(payout);
+                            setShowPaidModal(true);
+                          }}
+                          className="col-span-2 rounded-md bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50"
+                        >
+                          Mark as Paid
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table Layout */}
+          <div className="hidden overflow-x-auto rounded-lg border border-slate-200 shadow-sm dark:border-slate-800 lg:block">
             <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-900">
                 <tr>
@@ -492,8 +590,8 @@ export default function AdminEarningsPage() {
 
       {/* Approve Payout Modal */}
       {showApproveModal && selectedPayout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-lg border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               {t('panel.approve')} {t('panel.payouts')}
             </h2>
@@ -524,8 +622,8 @@ export default function AdminEarningsPage() {
 
       {/* Mark as Paid Modal */}
       {showPaidModal && selectedPayout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-lg border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               Mark Payout as Paid
             </h2>
@@ -595,8 +693,8 @@ export default function AdminEarningsPage() {
 
       {/* Reject Payout Modal */}
       {showRejectModal && selectedPayout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-lg border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               {t('panel.reject')} {t('panel.payouts')}
             </h2>

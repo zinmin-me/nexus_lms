@@ -48,6 +48,9 @@ import { QuizQuestion } from './modules/quiz/quiz-question.entity';
 import { QuizOption } from './modules/quiz/quiz-option.entity';
 import { QuizAttempt } from './modules/quiz/quiz-attempt.entity';
 import { Notification } from './modules/notification/notification.entity';
+import { LiveChatRoom } from './modules/live-chat/live-chat-room.entity';
+import { LiveChatMessage } from './modules/live-chat/live-chat-message.entity';
+import { Video } from './modules/video/video.entity';
 
 export default new DataSource({
   type: 'postgres',
@@ -89,6 +92,9 @@ export default new DataSource({
     QuizOption,
     QuizAttempt,
     Notification,
+    LiveChatRoom,
+    LiveChatMessage,
+    Video,
   ],
   migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
   synchronize: false,

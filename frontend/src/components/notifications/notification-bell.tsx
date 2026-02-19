@@ -131,7 +131,7 @@ export function NotificationBell({ basePath }: NotificationBellProps) {
 
       {/* Dropdown */}
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+        <div className="fixed inset-x-0 top-14 z-50 mx-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900 sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mx-0 sm:mt-2 sm:w-[360px]">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -148,7 +148,7 @@ export function NotificationBell({ basePath }: NotificationBellProps) {
           </div>
 
           {/* List */}
-          <div className="max-h-[360px] overflow-y-auto">
+          <div className="max-h-[50vh] overflow-y-auto sm:max-h-[360px]">
             {loading && notifications.length === 0 && (
               <div className="flex items-center justify-center py-8">
                 <div className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
@@ -167,12 +167,12 @@ export function NotificationBell({ basePath }: NotificationBellProps) {
                 <button
                   key={n.id}
                   onClick={() => handleNotificationClick(n)}
-                  className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                  className={`flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 sm:gap-3 sm:px-4 sm:py-3 ${
                     !n.isRead ? 'bg-indigo-50/50 dark:bg-indigo-950/20' : ''
                   }`}
                 >
                   <div
-                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm ${icon.bg}`}
+                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm sm:h-9 sm:w-9 ${icon.bg}`}
                   >
                     {icon.emoji}
                   </div>

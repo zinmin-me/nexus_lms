@@ -181,42 +181,42 @@ export default function InstructorEarningsPage() {
 
       {/* Earnings Overview Cards */}
       {summary && (
-        <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
               {t('panel.instructorTotalLifetimeEarnings')}
             </p>
-            <div className="mt-2 space-y-1 text-sm text-slate-900 dark:text-slate-50">
+            <div className="mt-2 space-y-1 text-xs text-slate-900 dark:text-slate-50 sm:text-sm">
               <div>MMK: {formatCurrency(summary.totalEarningsByCurrency.MMK, 'MMK', 0)}</div>
               <div>Baht: {formatCurrency(summary.totalEarningsByCurrency.Baht, 'Baht', 2)}</div>
               <div>USDT: {formatCurrency(summary.totalEarningsByCurrency.USDT, 'USDT', 2)}</div>
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+          <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
               {t('panel.instructorCurrentMonthEarnings')}
             </p>
-            <div className="mt-2 space-y-1 text-sm font-semibold text-green-600 dark:text-green-400">
+            <div className="mt-2 space-y-1 text-xs font-semibold text-green-600 dark:text-green-400 sm:text-sm">
               <div>MMK: {formatCurrency(summary.currentMonthEarningsByCurrency.MMK, 'MMK', 0)}</div>
               <div>Baht: {formatCurrency(summary.currentMonthEarningsByCurrency.Baht, 'Baht', 2)}</div>
               <div>USDT: {formatCurrency(summary.currentMonthEarningsByCurrency.USDT, 'USDT', 2)}</div>
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+          <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
               {t('panel.instructorAvailableBalance')}
             </p>
-            <div className="mt-2 space-y-1 text-sm font-semibold text-blue-600 dark:text-blue-400">
+            <div className="mt-2 space-y-1 text-xs font-semibold text-blue-600 dark:text-blue-400 sm:text-sm">
               <div>MMK: {formatCurrency(summary.availableBalanceByCurrency.MMK, 'MMK', 0)}</div>
               <div>Baht: {formatCurrency(summary.availableBalanceByCurrency.Baht, 'Baht', 2)}</div>
               <div>USDT: {formatCurrency(summary.availableBalanceByCurrency.USDT, 'USDT', 2)}</div>
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+          <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
               {t('panel.instructorPendingEarnings')}
             </p>
-            <div className="mt-2 space-y-1 text-sm font-semibold text-yellow-600 dark:text-yellow-400">
+            <div className="mt-2 space-y-1 text-xs font-semibold text-yellow-600 dark:text-yellow-400 sm:text-sm">
               <div>MMK: {formatCurrency(summary.pendingEarningsByCurrency.MMK, 'MMK', 0)}</div>
               <div>Baht: {formatCurrency(summary.pendingEarningsByCurrency.Baht, 'Baht', 2)}</div>
               <div>USDT: {formatCurrency(summary.pendingEarningsByCurrency.USDT, 'USDT', 2)}</div>
@@ -227,7 +227,7 @@ export default function InstructorEarningsPage() {
 
       {/* Tabs */}
       <div className="mb-6 border-b border-slate-200 dark:border-slate-800">
-        <nav className="-mb-px flex overflow-x-auto space-x-4 sm:space-x-8">
+        <nav className="-mb-px flex overflow-x-auto space-x-4 sm:space-x-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {(['overview', 'courses', 'transactions', 'payouts'] as const).map((tab) => (
             <button
               key={tab}
@@ -246,28 +246,28 @@ export default function InstructorEarningsPage() {
       {/* Overview Tab */}
       {activeTab === 'overview' && summary && (
         <div className="space-y-6">
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="mb-4 text-xl font-semibold text-slate-900 dark:text-slate-50">
+          <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-50 sm:mb-4 sm:text-xl">
               {t('panel.instructorEarningsSummary')}
             </h2>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3">
               <div>
-                <p className="text-sm text-slate-600 dark:text-slate-400">{t('panel.instructorTotalSales')}</p>
-                <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+                <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">{t('panel.instructorTotalSales')}</p>
+                <p className="text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">
                   {summary.totalSales}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-slate-600 dark:text-slate-400">{t('panel.instructorPaidEarnings')}</p>
-                <div className="mt-1 space-y-1 text-sm font-semibold text-green-600 dark:text-green-400">
+                <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">{t('panel.instructorPaidEarnings')}</p>
+                <div className="mt-1 space-y-1 text-xs font-semibold text-green-600 dark:text-green-400 sm:text-sm">
                   <div>MMK: {formatCurrency(summary.paidEarningsByCurrency.MMK, 'MMK', 0)}</div>
                   <div>Baht: {formatCurrency(summary.paidEarningsByCurrency.Baht, 'Baht', 2)}</div>
                   <div>USDT: {formatCurrency(summary.paidEarningsByCurrency.USDT, 'USDT', 2)}</div>
                 </div>
               </div>
               <div>
-                <p className="text-sm text-slate-600 dark:text-slate-400">{t('panel.instructorPendingEarnings')}</p>
-                <div className="mt-1 space-y-1 text-sm font-bold text-yellow-600 dark:text-yellow-400">
+                <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">{t('panel.instructorPendingEarnings')}</p>
+                <div className="mt-1 space-y-1 text-xs font-bold text-yellow-600 dark:text-yellow-400 sm:text-sm">
                   <div>MMK: {formatCurrency(summary.pendingEarningsByCurrency.MMK, 'MMK', 0)}</div>
                   <div>Baht: {formatCurrency(summary.pendingEarningsByCurrency.Baht, 'Baht', 2)}</div>
                   <div>USDT: {formatCurrency(summary.pendingEarningsByCurrency.USDT, 'USDT', 2)}</div>
@@ -330,10 +330,10 @@ export default function InstructorEarningsPage() {
               courses.map((course) => (
                 <div
                   key={course.courseId}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-4"
                 >
-                  <h3 className="font-medium text-slate-900 dark:text-slate-50">{course.courseTitle}</h3>
-                  <div className="mt-3 space-y-2 text-sm">
+                  <h3 className="text-sm font-medium text-slate-900 dark:text-slate-50 sm:text-base">{course.courseTitle}</h3>
+                  <div className="mt-2 space-y-1.5 text-xs sm:mt-3 sm:space-y-2 sm:text-sm">
                     <div className="flex justify-between">
                       <span className="text-slate-600 dark:text-slate-400">{t('panel.instructorEnrollments')}</span>
                       <span>{course.enrollments}</span>
@@ -425,7 +425,7 @@ export default function InstructorEarningsPage() {
               transactions.map((transaction) => (
                 <div
                   key={transaction.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm text-slate-900 dark:text-slate-50">
@@ -433,8 +433,8 @@ export default function InstructorEarningsPage() {
                     </span>
                     {getStatusBadge(transaction.status)}
                   </div>
-                  <h3 className="mt-2 font-medium text-slate-900 dark:text-slate-50">{transaction.courseTitle}</h3>
-                  <div className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-50">
+                  <h3 className="mt-1.5 text-sm font-medium text-slate-900 dark:text-slate-50 sm:mt-2 sm:text-base">{transaction.courseTitle}</h3>
+                  <div className="mt-1.5 text-xs font-semibold text-slate-900 dark:text-slate-50 sm:mt-2 sm:text-sm">
                     {transaction.instructorEarningByCurrency
                       ? renderUsedCurrencies(transaction.instructorEarningByCurrency) || '-'
                       : formatCurrency(transaction.instructorEarning, currency, precision)}
@@ -531,7 +531,7 @@ export default function InstructorEarningsPage() {
               payouts.map((payout) => (
                 <div
                   key={payout.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm text-slate-900 dark:text-slate-50">
@@ -551,7 +551,7 @@ export default function InstructorEarningsPage() {
                     </div>
                     <div>
                       <span className="text-slate-500 dark:text-slate-500">{t('panel.instructorReference')}: </span>
-                      <span className="font-mono">{payout.paymentReference || '-'}</span>
+                      <span className="font-mono break-all">{payout.paymentReference || '-'}</span>
                     </div>
                   </div>
                   {(payout.rejectionReason || payout.notes) && (
@@ -573,8 +573,8 @@ export default function InstructorEarningsPage() {
 
       {/* Payout Request Modal */}
       {showPayoutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4 py-6 sm:py-8">
+          <div className="my-auto w-full max-w-md rounded-lg border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-900 sm:p-6">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-slate-50">
               {t('panel.instructorRequestPayoutTitle')}
             </h2>

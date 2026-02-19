@@ -103,7 +103,7 @@ export default function StudentLessonPage() {
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
 
   // Video progress tracking
@@ -167,12 +167,31 @@ export default function StudentLessonPage() {
       const videoUrl = lessonData.lesson.content;
 
       if (videoUrl) {
-        const fullUrl = videoUrl.startsWith('http') ? videoUrl : `${API_BASE_URL}${videoUrl}`;
+        const isR2VideoId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(videoUrl);
 
-        // Only set src if it changed to avoid unnecessary reloads
-        if (videoSrcRef.current !== fullUrl) {
-          videoSrcRef.current = fullUrl;
-          video.src = fullUrl;
+        if (isR2VideoId) {
+          (async () => {
+            try {
+              console.log('[VideoDebug] Fetching watch URL for courseId:', courseId, 'videoId:', videoUrl);
+              const { url } = await lessonsApi.getVideoWatchUrl(courseId, videoUrl);
+              console.log('[VideoDebug] Got signed URL:', url?.substring(0, 80) + '...');
+              if (videoSrcRef.current !== url) {
+                videoSrcRef.current = url;
+                video.src = url;
+                video.load();
+                console.log('[VideoDebug] Set video.src and called load()');
+              }
+            } catch (e) {
+              console.error('[VideoDebug] Error fetching watch URL:', e);
+              setVideoError(e instanceof Error ? e.message : 'Video failed to load');
+            }
+          })();
+        } else {
+          const fullUrl = videoUrl.startsWith('http') ? videoUrl : `${API_BASE_URL}${videoUrl}`;
+          if (videoSrcRef.current !== fullUrl) {
+            videoSrcRef.current = fullUrl;
+            video.src = fullUrl;
+          }
         }
 
         const watchPct = lessonData.progress?.watchPercentage ?? 0;
@@ -380,25 +399,47 @@ export default function StudentLessonPage() {
       {/* Floating Ask Assistant button (student Q&A) */}
       <AskAIButton courseId={courseId} lessonId={lessonId} />
 
+      {/* Sidebar backdrop on mobile */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar Navigation */}
       <aside
-        className={`${sidebarOpen ? 'w-80' : 'w-0'
-          } shrink-0 border-r border-slate-200 bg-white transition-all duration-300 dark:border-slate-800 dark:bg-slate-900 ${sidebarOpen ? 'overflow-y-auto' : 'overflow-hidden'
-          }`}
+        className={`${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        } ${
+          sidebarOpen ? 'w-72 sm:w-80' : 'md:w-0'
+        } fixed inset-y-0 left-0 z-40 shrink-0 border-r border-slate-200 bg-white transition-all duration-300 dark:border-slate-800 dark:bg-slate-900 md:relative md:z-auto ${
+          sidebarOpen ? 'overflow-y-auto' : 'overflow-hidden'
+        }`}
       >
         {sidebarOpen && (
-          <div className="px-5 pt-4 pb-4">
-            <div className="mb-6 space-y-6">
-              <button
-                type="button"
-                onClick={() =>
-                  router.push(`/student/courses/${courseId}/sections`)
-                }
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-50"
-              >
-                <span aria-hidden className="text-slate-500 dark:text-slate-400">←</span>
-                <span>{t('panel.backToCourse', 'Back to Course')}</span>
-              </button>
+          <div className="px-4 pt-4 pb-4 sm:px-5">
+            <div className="mb-4 space-y-4 sm:mb-6 sm:space-y-6">
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() =>
+                    router.push(`/student/courses/${courseId}/sections`)
+                  }
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-50"
+                >
+                  <span aria-hidden className="text-slate-500 dark:text-slate-400">←</span>
+                  <span>{t('panel.backToCourse', 'Back to Course')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 md:hidden dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  aria-label="Close sidebar"
+                >
+                  <span className="text-lg leading-none" aria-hidden>✕</span>
+                </button>
+              </div>
               <Link
                 href={`/student/courses/${courseId}/sections`}
                 className="block text-sm font-semibold text-slate-900 hover:text-blue-600 dark:text-slate-50 dark:hover:text-blue-400"
@@ -446,6 +487,8 @@ export default function StudentLessonPage() {
                             onClick={(e) => {
                               if (l.isLocked) {
                                 e.preventDefault();
+                              } else {
+                                setSidebarOpen(false);
                               }
                             }}
                           >
@@ -472,7 +515,7 @@ export default function StudentLessonPage() {
       {/* Main Content */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Header: Back to Dashboard and lesson title on same row; close sidebar in front of title */}
-        <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+        <header className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-3 dark:border-slate-800 dark:bg-slate-900 sm:gap-4 sm:px-6 sm:py-4">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
@@ -487,7 +530,7 @@ export default function StudentLessonPage() {
               )}
             </button>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-xl font-bold text-slate-900 dark:text-slate-50">
+              <h1 className="text-base font-bold leading-snug text-slate-900 dark:text-slate-50 sm:text-xl">
                 {lesson.title}
               </h1>
             </div>
@@ -503,7 +546,7 @@ export default function StudentLessonPage() {
                   type="button"
                   onClick={() => void handleMarkComplete()}
                   disabled={completing}
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:py-2 sm:text-sm"
                 >
                   {completing ? (
                     <>
@@ -526,7 +569,7 @@ export default function StudentLessonPage() {
         <main className="flex-1 flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950">
           {/* Scrollable lesson content + notes + navigation */}
           <div className="flex-1 overflow-y-auto">
-            <div className="mx-auto max-w-4xl px-6 py-8">
+            <div className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-8">
               {/* Lesson Content */}
               {lesson.type === 'video' ? (
                 <div className="mb-8">
@@ -564,7 +607,7 @@ export default function StudentLessonPage() {
                   )}
                 </div>
               ) : (
-                <div className="mb-8 rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="mb-6 rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:mb-8 sm:p-6">
                   {lesson.content ? (
                     <RichTextRenderer content={lesson.content} />
                   ) : (
@@ -589,31 +632,35 @@ export default function StudentLessonPage() {
               </div>
 
               {/* Navigation buttons */}
-              <div className="flex items-center justify-between gap-4 pb-8">
-                <div>
+              <div className="flex items-center justify-between gap-3 pb-6 sm:gap-4 sm:pb-8">
+                <div className="min-w-0">
                   {navigation?.previous ? (
                     <Link
                       href={`/student/courses/${courseId}/lessons/${navigation.previous.id}`}
-                      className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                      className="inline-flex w-full items-center gap-2 truncate rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:w-auto sm:px-4 sm:text-sm"
                     >
-                      {t('panel.previous')} {navigation.previous.title}
+                      <span>←</span>
+                      <span className="hidden truncate sm:inline">{navigation.previous.title}</span>
+                      <span className="sm:hidden">Previous Lesson</span>
                     </Link>
                   ) : (
-                    <div className="px-4 py-2 text-sm text-slate-400">
+                    <div className="px-3 py-2 text-xs text-slate-400 sm:px-4 sm:text-sm">
                       {t('panel.noPreviousLesson')}
                     </div>
                   )}
                 </div>
-                <div>
+                <div className="min-w-0">
                   {navigation?.next ? (
                     <Link
                       href={`/student/courses/${courseId}/lessons/${navigation.next.id}`}
-                      className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                      className="inline-flex w-full items-center gap-2 truncate rounded-md bg-blue-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700 sm:w-auto sm:px-4 sm:text-sm"
                     >
-                      {t('panel.next')} {navigation.next.title} →
+                      <span className="hidden truncate sm:inline">{navigation.next.title}</span>
+                      <span className="sm:hidden">Next Lesson</span>
+                      <span>→</span>
                     </Link>
                   ) : (
-                    <div className="px-4 py-2 text-sm text-slate-400">
+                    <div className="px-3 py-2 text-xs text-slate-400 sm:px-4 sm:text-sm">
                       {isCompleted ? t('panel.courseCompleted') : t('panel.noNextLesson')}
                     </div>
                   )}

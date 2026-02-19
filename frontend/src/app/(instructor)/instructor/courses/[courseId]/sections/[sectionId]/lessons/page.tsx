@@ -3,18 +3,20 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
-import { lessonsApi, type Lesson, type LessonType, uploadLessonVideo } from '@/lib/api/lessons';
+import { lessonsApi, type Lesson, type LessonType } from '@/lib/api/lessons';
 import { sectionsApi, type Section } from '@/lib/api/sections';
 import { coursesApi, type Course } from '@/lib/api/courses';
 import { toast } from 'sonner';
 import { RichTextEditor } from '@/components/editor/rich-text-editor';
 import { sanitizeHtml } from '@/lib/utils/sanitize';
 import { API_BASE_URL } from '@/lib/api/api';
+import { VideoUpload } from '@/components/common/video-upload';
 import {
   DndContext,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   DragEndEvent,
@@ -28,6 +30,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useTranslation } from 'react-i18next';
+import { getAccessToken } from '@/lib/utils/token';
 
 interface SortableLessonItemProps {
   lesson: Lesson;
@@ -61,12 +64,12 @@ function SortableLessonItem({
     <div
       ref={setNodeRef}
       style={style}
-      className="flex items-center gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:gap-4"
     >
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+        className="hidden cursor-grab text-slate-400 hover:text-slate-600 active:cursor-grabbing dark:text-slate-500 dark:hover:text-slate-300 sm:block"
       >
         <svg
           className="h-6 w-6"
@@ -82,8 +85,28 @@ function SortableLessonItem({
           />
         </svg>
       </div>
-      <div className="flex-1">
-        <div className="flex items-center gap-3">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Mobile drag handle */}
+          <div
+            {...attributes}
+            {...listeners}
+            className="cursor-grab text-slate-400 hover:text-slate-600 active:cursor-grabbing dark:text-slate-500 dark:hover:text-slate-300 sm:hidden"
+          >
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 8h16M4 16h16"
+              />
+            </svg>
+          </div>
           <h3 className="font-semibold text-slate-900 dark:text-slate-50">
             {lesson.title}
           </h3>
@@ -115,10 +138,10 @@ function SortableLessonItem({
           {lesson.duration && ` • Duration: ${lesson.duration} min`}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center">
         <button
           onClick={() => onTogglePublish(lesson)}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+          className={`rounded-md px-3 py-2 text-sm font-medium sm:py-1.5 ${
             lesson.isPublished
               ? 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300'
               : 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300'
@@ -128,13 +151,13 @@ function SortableLessonItem({
         </button>
         <button
           onClick={() => onEdit(lesson)}
-          className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+          className="rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 sm:py-1.5"
         >
           Edit
         </button>
         <button
           onClick={() => onDelete(lesson)}
-          className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700"
+          className="rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700 sm:py-1.5"
         >
           Delete
         </button>
@@ -166,14 +189,18 @@ export default function InstructorLessonsPage() {
   const [duration, setDuration] = useState<number | ''>('');
   const [isPublished, setIsPublished] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
-  const [videoFile, setVideoFile] = useState<File | null>(null);
-  const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [reordering, setReordering] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 250,
+        tolerance: 5,
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -184,15 +211,6 @@ export default function InstructorLessonsPage() {
       void fetchData();
     }
   }, [user, authLoading, courseId, sectionId]);
-
-  // Clean up video preview URL on unmount
-  useEffect(() => {
-    return () => {
-      if (videoPreviewUrl) {
-        URL.revokeObjectURL(videoPreviewUrl);
-      }
-    };
-  }, [videoPreviewUrl]);
 
   const fetchData = async () => {
     try {
@@ -218,11 +236,6 @@ export default function InstructorLessonsPage() {
   };
 
   const openCreateModal = () => {
-    // Clean up any existing preview URL
-    if (videoPreviewUrl) {
-      URL.revokeObjectURL(videoPreviewUrl);
-      setVideoPreviewUrl(null);
-    }
     setEditingLesson(null);
     setTitle('');
     setDescription('');
@@ -232,16 +245,11 @@ export default function InstructorLessonsPage() {
     setDuration('');
     setIsPublished(false);
     setIsPreview(false);
-    setVideoFile(null);
+    setPreviewUrl(null);
     setIsModalOpen(true);
   };
 
-  const openEditModal = (lesson: Lesson) => {
-    // Clean up any existing preview URL
-    if (videoPreviewUrl) {
-      URL.revokeObjectURL(videoPreviewUrl);
-      setVideoPreviewUrl(null);
-    }
+  const openEditModal = async (lesson: Lesson) => {
     setEditingLesson(lesson);
     setTitle(lesson.title);
     setDescription(lesson.description || '');
@@ -251,8 +259,32 @@ export default function InstructorLessonsPage() {
     setDuration(lesson.duration || '');
     setIsPublished(lesson.isPublished);
     setIsPreview(lesson.isPreview);
-    setVideoFile(null);
     setEditorKey((prev) => prev + 1); // Force editor remount
+    setPreviewUrl(null);
+
+    // If it's a video lesson, try to get the preview URL
+    if (lesson.type === 'video' && lesson.content) {
+        // Check if content is a UUID (approximate check)
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lesson.content);
+        if (isUuid) {
+            try {
+                const token = getAccessToken();
+                const response = await fetch(`${API_BASE_URL}/videos/${lesson.content}/access-url`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    setPreviewUrl(data.url);
+                }
+            } catch (e) {
+                console.error("Failed to load video preview", e);
+            }
+        } else {
+             // Backward compatibility for old uploads
+             setPreviewUrl(`${API_BASE_URL}${lesson.content}`);
+        }
+    }
+
     setIsModalOpen(true);
   };
 
@@ -271,12 +303,29 @@ export default function InstructorLessonsPage() {
     setDuration('');
     setIsPublished(false);
     setIsPreview(false);
-    setVideoFile(null);
-    // Clean up video preview URL
-    if (videoPreviewUrl) {
-      URL.revokeObjectURL(videoPreviewUrl);
-      setVideoPreviewUrl(null);
-    }
+    setPreviewUrl(null);
+  };
+
+  const handleVideoUploadComplete = (videoId: string, filename: string) => {
+      setContent(videoId);
+       // Auto fill title if empty
+      if (!title) {
+          setTitle(filename.replace(/\.[^/.]+$/, ""));
+      }
+      // Fetch preview for the newly uploaded video
+      const loadPreview = async () => {
+        try {
+            const token = getAccessToken();
+            const response = await fetch(`${API_BASE_URL}/videos/${videoId}/access-url`, {
+                 headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.ok) {
+                const data = await response.json();
+                setPreviewUrl(data.url);
+            }
+        } catch (e) { console.error(e); }
+      };
+      void loadPreview();
   };
 
   const handleSave = async () => {
@@ -288,17 +337,6 @@ export default function InstructorLessonsPage() {
     try {
       setSaving(true);
       let finalContent = content.trim() || undefined;
-
-      // Upload video if file is selected and type is video
-      if (videoFile && type === 'video') {
-        try {
-          const uploaded = await uploadLessonVideo(videoFile);
-          finalContent = uploaded.url;
-        } catch (err) {
-          toast.error('Failed to upload video');
-          return;
-        }
-      }
 
       if (editingLesson) {
         await lessonsApi.update(editingLesson.id, {
@@ -437,31 +475,29 @@ export default function InstructorLessonsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
           <button
             onClick={() => router.back()}
             className="mb-2 text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400"
           >
             {t('panel.instructorBackToSections')}
           </button>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
             {t('panel.instructorManageLessons')}
           </h1>
           {section && course && (
-            <p className="mt-2 text-slate-600 dark:text-slate-400">
+            <p className="mt-1 truncate text-sm text-slate-600 dark:text-slate-400 sm:mt-2 sm:text-base">
               {t('panel.instructorCourse')} {course.title} • {t('panel.instructorSection')} {section.title}
             </p>
           )}
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={openCreateModal}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            {t('panel.instructorAddLesson')}
-          </button>
-        </div>
+        <button
+          onClick={openCreateModal}
+          className="w-full shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto"
+        >
+          {t('panel.instructorAddLesson')}
+        </button>
       </div>
 
       {lessons.length === 0 ? (
@@ -503,8 +539,8 @@ export default function InstructorLessonsPage() {
 
       {/* Create/Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-4">
+          <div className="my-auto w-full max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <h2 className="mb-4 text-2xl font-bold text-slate-900 dark:text-slate-50">
               {editingLesson ? t('panel.editLesson') : t('panel.createLesson')}
             </h2>
@@ -564,44 +600,26 @@ export default function InstructorLessonsPage() {
                   />
                 </div>
               </div>
+              
               {type === 'video' && (
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                     {t('panel.videoFile')}
                   </label>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="video/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] ?? null;
-                      setVideoFile(file);
-                      
-                      // Clean up previous preview URL
-                      if (videoPreviewUrl) {
-                        URL.revokeObjectURL(videoPreviewUrl);
-                      }
-                      
-                      // Create preview URL for new file
-                      if (file) {
-                        const previewUrl = URL.createObjectURL(file);
-                        setVideoPreviewUrl(previewUrl);
-                      } else {
-                        setVideoPreviewUrl(null);
-                      }
-                    }}
-                    className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-slate-700 hover:file:bg-slate-200 dark:text-slate-200 dark:file:bg-slate-800 dark:file:text-slate-100"
-                  />
+                  
+                  <div className="mb-4">
+                      <VideoUpload onUploadComplete={handleVideoUploadComplete} />
+                  </div>
                   
                   {/* Video Preview */}
-                  {(videoPreviewUrl || (editingLesson?.content && !videoFile)) && (
+                  {previewUrl && (
                     <div className="mt-4">
                       <label className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">
                         Video Preview
                       </label>
                       <div className="relative rounded-lg border border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
                         <video
-                          src={videoPreviewUrl || (editingLesson?.content ? `${API_BASE_URL}${editingLesson.content}` : '')}
+                          src={previewUrl}
                           controls
                           className="w-full rounded-lg"
                           style={{ maxHeight: '400px' }}
@@ -609,15 +627,11 @@ export default function InstructorLessonsPage() {
                           Your browser does not support the video tag.
                         </video>
                       </div>
-                      {!videoPreviewUrl && editingLesson?.content && (
-                        <p className="mt-1 text-xs text-slate-500">
-                          Current video: {editingLesson.content}
-                        </p>
-                      )}
                     </div>
                   )}
                 </div>
               )}
+
               {type === 'text' && (
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">

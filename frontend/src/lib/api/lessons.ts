@@ -152,6 +152,11 @@ export const lessonsApi = {
   updateProgress: (courseId: string, lessonId: string, dto: UpdateProgressDto): Promise<LessonProgress> => {
     return post<LessonProgress, UpdateProgressDto>(`/student/courses/${courseId}/lessons/${lessonId}/progress`, dto);
   },
+
+  /** Get a short-lived signed R2 URL for streaming a video (validates enrollment). */
+  getVideoWatchUrl: (courseId: string, videoId: string): Promise<{ url: string }> => {
+    return get<{ url: string }>(`/courses/${courseId}/videos/${videoId}/watch`);
+  },
 };
 
 export async function uploadLessonVideo(

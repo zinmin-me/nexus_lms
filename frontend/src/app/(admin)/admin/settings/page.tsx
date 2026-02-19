@@ -447,26 +447,26 @@ export default function AdminSettingsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
             {t('panel.settings')}
           </h1>
-          <p className="mt-2 text-slate-600 dark:text-slate-400">
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 sm:text-base">
             {t('panel.configureSettings')}
           </p>
         </div>
       </div>
 
-      <div className="flex gap-4">
-        {/* Category sidebar */}
-        <div className="w-48 space-y-1">
+      <div className="flex flex-col gap-4 md:flex-row">
+        {/* Category tabs (horizontal on mobile, vertical sidebar on md+) */}
+        <div className="flex gap-2 overflow-x-auto pb-2 md:w-48 md:flex-col md:gap-1 md:overflow-x-visible md:pb-0">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setActiveCategory(cat)}
-              className={`w-full rounded-md px-3 py-2 text-left text-sm font-medium ${
+              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm font-medium ${
                 activeCategory === cat
                   ? 'bg-blue-600 text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
@@ -481,8 +481,8 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Settings panel */}
-        <div className="flex-1 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-4 flex items-center justify-between">
+        <div className="flex-1 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
               {activeCategory === 'platform' ? t('panel.categoryPlatform') :
                activeCategory === 'payment' ? t('panel.categoryPayment') :
@@ -494,7 +494,7 @@ export default function AdminSettingsPage() {
               type="button"
               onClick={handleSave}
               disabled={!dirty || saving}
-              className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {saving ? t('panel.saving') : t('common.save')}
             </button>
