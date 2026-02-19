@@ -134,9 +134,9 @@ export default function InstructorProfilePage() {
   const draftCourses = courses.filter((c) => c.status === 'draft');
 
   const profileImageUrl = profile?.profilePhotoUrl
-    ? `${API_BASE_URL}${profile.profilePhotoUrl}`
+    ? profile.profilePhotoUrl
     : user?.profileImageUrl
-      ? `${API_BASE_URL}${user.profileImageUrl}`
+      ? user.profileImageUrl
       : null;
 
   return (

@@ -11,7 +11,7 @@ export default registerAs('app', () => ({
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',
   frontendUrl: process.env.FRONTEND_URL ?? 'http://localhost:3000',
   /** Public URL of this API (for building video stream URLs). e.g. http://localhost:3001 */
-  apiPublicUrl: process.env.API_PUBLIC_URL ?? 'http://localhost:3001',
+  apiPublicUrl: process.env.API_PUBLIC_URL ?? '',
   platformCommissionPercent: process.env.PLATFORM_COMMISSION_PERCENT ?? '30',
   bankName: process.env.BANK_NAME ?? 'Your Bank Name',
   bankAccountNumber: process.env.BANK_ACCOUNT_NUMBER ?? '1234567890',

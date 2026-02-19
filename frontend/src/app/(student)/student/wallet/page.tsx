@@ -517,7 +517,7 @@ export default function WalletPage() {
                           >
                             {bank.logoUrl && (
                               <img
-                                src={`http://localhost:3001${bank.logoUrl}`}
+                                src={bank.logoUrl}
                                 alt={bank.name}
                                 className="h-12 w-12 rounded object-contain"
                               />
@@ -675,7 +675,7 @@ export default function WalletPage() {
                     />
                     {formData.screenshotUrl && (
                       <img
-                        src={`http://localhost:3001${formData.screenshotUrl}`}
+                        src={formData.screenshotUrl}
                         alt="Screenshot preview"
                         className="mt-2 max-h-48 rounded-md border border-slate-300 dark:border-slate-700"
                       />

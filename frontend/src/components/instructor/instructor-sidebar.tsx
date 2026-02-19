@@ -122,7 +122,7 @@ export function InstructorSidebar({ open, onClose }: InstructorSidebarProps) {
         >
           {user?.profileImageUrl ? (
             <img
-              src={`${API_BASE_URL}${user.profileImageUrl}`}
+              src={user.profileImageUrl}
               alt={t('sidebar.profile')}
               className="h-10 w-10 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700"
             />

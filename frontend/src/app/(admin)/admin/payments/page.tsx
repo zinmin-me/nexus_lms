@@ -444,7 +444,7 @@ export default function AdminPaymentsPage() {
                     Screenshot
                   </label>
                   <img
-                    src={`http://localhost:3001${selectedPayment.screenshotUrl}`}
+                    src={selectedPayment.screenshotUrl}
                     alt="Payment screenshot"
                     className="mt-2 max-h-64 rounded-md border border-slate-300 dark:border-slate-700"
                   />

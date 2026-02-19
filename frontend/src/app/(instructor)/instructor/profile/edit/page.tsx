@@ -202,9 +202,9 @@ export default function InstructorProfileEditPage() {
   }
 
   const profileImageUrl = profile?.profilePhotoUrl
-    ? `${API_BASE_URL}${profile.profilePhotoUrl}`
+    ? profile.profilePhotoUrl
     : user?.profileImageUrl
-      ? `${API_BASE_URL}${user.profileImageUrl}`
+      ? user.profileImageUrl
       : null;
 
   return (

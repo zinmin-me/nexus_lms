@@ -112,7 +112,7 @@ export default function StudentProfilePage() {
   );
 
   const profileImageUrl = user?.profileImageUrl
-    ? `${API_BASE_URL}${user.profileImageUrl}`
+    ? user.profileImageUrl
     : null;
 
   return (

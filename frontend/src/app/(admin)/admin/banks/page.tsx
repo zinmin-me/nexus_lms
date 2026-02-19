@@ -90,7 +90,7 @@ export default function AdminBanksPage() {
       currency: bank.currency || 'USDT',
     });
     setLogoFile(null);
-    setLogoPreview(bank.logoUrl ? `http://localhost:3001${bank.logoUrl}` : '');
+    setLogoPreview(bank.logoUrl ? bank.logoUrl : '');
     setIsEditModalOpen(true);
   };
 
@@ -301,7 +301,7 @@ export default function AdminBanksPage() {
                     <div className="flex items-center gap-3">
                       {bank.logoUrl ? (
                         <img
-                          src={`http://localhost:3001${bank.logoUrl}`}
+                          src={bank.logoUrl}
                           alt={bank.name}
                           className="h-10 w-10 rounded object-contain"
                           onError={(e) => {
@@ -391,7 +391,7 @@ export default function AdminBanksPage() {
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   {bank.logoUrl ? (
                     <img
-                      src={`http://localhost:3001${bank.logoUrl}`}
+                      src={bank.logoUrl}
                       alt={bank.name}
                       className="h-10 w-10 shrink-0 rounded object-contain"
                       onError={(e) => {

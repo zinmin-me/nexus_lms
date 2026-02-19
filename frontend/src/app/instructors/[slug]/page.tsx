@@ -83,9 +83,7 @@ export default function PublicInstructorProfilePage() {
     );
   }
 
-  const profileImageUrl = profile.profilePhotoUrl
-    ? `${API_BASE_URL}${profile.profilePhotoUrl}`
-    : null;
+  const profileImageUrl = profile.profilePhotoUrl || null;
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">

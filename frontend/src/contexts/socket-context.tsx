@@ -57,7 +57,8 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
     // Determine the backend URL for WebSocket
     // In dev, the backend runs on port 3001; in production, same origin
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+    // In production, we use the relative path so it goes through Nginx
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     const newSocket = io(`${backendUrl}/live-chat`, {
       auth: { token },
