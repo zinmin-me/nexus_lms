@@ -69,7 +69,7 @@ export function CourseRatingForm({
         await updateCourseRating(courseId, data);
         toast.success('Rating updated successfully');
       } else {
-        await createCourseRating(courseId, data);
+        await createCourseRating(courseId, data as CreateCourseRatingDto);
         toast.success('Thank you for your rating!');
       }
 

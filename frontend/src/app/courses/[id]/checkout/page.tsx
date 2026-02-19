@@ -49,12 +49,17 @@ export default function CheckoutPage() {
         ]);
 
         setCourse(courseData);
-        setWalletBalance(balanceData.balance);
+        setWalletBalance(balanceData.balance ?? null);
 
         const coursePrice = Number(courseData.price) || 0;
-        if (coursePrice > 0 && balanceData.balance < coursePrice) {
+        const currentBalance = balanceData.balance ?? 0;
+        if (coursePrice > 0 && currentBalance < coursePrice) {
           setError(
-            `Insufficient wallet balance. You need $${coursePrice.toFixed(2)} but have $${balanceData.balance.toFixed(2)}. Please top up your wallet first.`,
+            `Insufficient wallet balance. You need $${coursePrice.toFixed(
+              2,
+            )} but have $${currentBalance.toFixed(
+              2,
+            )}. Please top up your wallet first.`,
           );
         }
       } catch (err) {

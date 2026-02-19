@@ -3,14 +3,15 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
-import { manualPaymentsApi, type BankDetails } from '@/lib/api/manual-payments';
+import { manualPaymentsApi } from '@/lib/api/manual-payments';
+import { type Bank } from '@/lib/api/banks';
 import { walletApi } from '@/lib/api/wallet';
 import { Navbar } from '@/components/layout/navbar';
 
 export default function WalletTopUpPage() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
-  const [bankDetails, setBankDetails] = useState<BankDetails | null>(null);
+  const [bankDetails, setBankDetails] = useState<Bank | null>(null);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -46,11 +47,11 @@ export default function WalletTopUpPage() {
       try {
         setLoading(true);
         const [bankData, balanceData] = await Promise.all([
-          manualPaymentsApi.getBankDetails(),
+          manualPaymentsApi.getBanks(),
           walletApi.getBalance(),
         ]);
-        setBankDetails(bankData);
-        setWalletBalance(balanceData.balance);
+        setBankDetails(bankData[0] || null);
+        setWalletBalance(balanceData.balance || 0);
       } catch (err) {
         setError(
           err instanceof Error ? err.message : 'Failed to load data',
@@ -92,12 +93,18 @@ export default function WalletTopUpPage() {
 
     setSubmitting(true);
 
+    if (!bankDetails) {
+      setError('Bank details not found');
+      return;
+    }
+
     try {
       await manualPaymentsApi.createRequest({
         amount: parseFloat(formData.amount),
         transactionId: formData.transactionId,
-        screenshotUrl: formData.screenshotUrl,
         transactionDate: new Date(formData.transactionDate).toISOString(),
+        bankId: bankDetails.id,
+        screenshotUrl: formData.screenshotUrl,
       });
       setSuccess(true);
       setFormData({
@@ -162,7 +169,7 @@ export default function WalletTopUpPage() {
                   Bank Name:
                 </span>
                 <p className="font-semibold text-slate-900 dark:text-slate-50">
-                  {bankDetails.bankName}
+                  {bankDetails.name}
                 </p>
               </div>
               <div>

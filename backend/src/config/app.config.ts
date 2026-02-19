@@ -15,7 +15,7 @@ export default registerAs('app', () => ({
   platformCommissionPercent: process.env.PLATFORM_COMMISSION_PERCENT ?? '30',
   bankName: process.env.BANK_NAME ?? 'Your Bank Name',
   bankAccountNumber: process.env.BANK_ACCOUNT_NUMBER ?? '1234567890',
-  bankAccountHolder: process.env.BANK_ACCOUNT_HOLDER ?? 'Nexus LMS',
+  bankAccountHolder: process.env.BANK_ACCOUNT_HOLDER ?? 'Ulearn Academy',
   googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
   googleCallbackUrl:

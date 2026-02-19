@@ -27,11 +27,12 @@ export function Navbar() {
   }, []);
 
   // Use platform settings if available, otherwise fallback to translation
-  const appName = platformSettings['platform.name'] || t('nav.appName');
+  const rawAppName = platformSettings['platform.name'] || t('nav.appName');
+  const appName = typeof rawAppName === 'string' ? rawAppName : 'Ulearn Academy';
   const logoUrl = platformSettings['platform.logoUrl'];
 
   // Determine words for mobile display logic
-  const words = (appName as string).trim().split(/\s+/);
+  const words = appName.trim().split(/\s+/);
   const isMultiWord = words.length >= 2;
   const firstWord = words[0];
 

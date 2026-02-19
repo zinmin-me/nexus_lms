@@ -1,5 +1,5 @@
 /**
- * Comprehensive seed script for Nexus LMS
+ * Comprehensive seed script for Ulearn Academy
  * Creates demo data for Admin, Instructors, and Students
  *
  * Usage: npm run seed
@@ -196,8 +196,8 @@ async function seed() {
         // Clean up demo categories
         await safeDelete(`DELETE FROM "categories" WHERE slug IN ('programming-development','design-creative','business-management','data-science-ai','language-communication')`);
         // Clean up demo banks
-        await safeDelete(`DELETE FROM "banks" WHERE name IN ('KBZ Bank','USDT TRC20','Bangkok Bank') AND "accountHolder" LIKE '%Nexus LMS%'`);
-        await safeDelete(`DELETE FROM "banks" WHERE name IN ('KBZ Bank','USDT TRC20','Bangkok Bank') AND "account_holder" LIKE '%Nexus LMS%'`);
+        await safeDelete(`DELETE FROM "banks" WHERE name IN ('KBZ Bank','USDT TRC20','Bangkok Bank') AND "accountHolder" LIKE '%Ulearn Academy%'`);
+        await safeDelete(`DELETE FROM "banks" WHERE name IN ('KBZ Bank','USDT TRC20','Bangkok Bank') AND "account_holder" LIKE '%Ulearn Academy%'`);
       }
       console.log('   ✅ Cleanup complete\n');
     }
@@ -656,9 +656,9 @@ async function seed() {
     console.log('🏦 Creating banks...');
 
     const banks = [
-      { id: BANK_1_ID, name: 'KBZ Bank', accountNumber: '09-123-456-789', accountHolder: 'Nexus LMS Co., Ltd', currency: 'MMK', description: 'KBZ Pay or Bank Transfer' },
-      { id: BANK_2_ID, name: 'USDT TRC20', accountNumber: 'TXyz1234567890abcdef1234567890abcdef', accountHolder: 'Nexus LMS', currency: 'USDT', network: 'TRC20', description: 'USDT via Tron network' },
-      { id: BANK_3_ID, name: 'Bangkok Bank', accountNumber: '123-4-56789-0', accountHolder: 'Nexus LMS Thailand', currency: 'Baht', description: 'Thai Baht bank transfer' },
+      { id: BANK_1_ID, name: 'KBZ Bank', accountNumber: '09-123-456-789', accountHolder: 'Ulearn Academy Co., Ltd', currency: 'MMK', description: 'KBZ Pay or Bank Transfer' },
+      { id: BANK_2_ID, name: 'USDT TRC20', accountNumber: 'TXyz1234567890abcdef1234567890abcdef', accountHolder: 'Ulearn Academy', currency: 'USDT', network: 'TRC20', description: 'USDT via Tron network' },
+      { id: BANK_3_ID, name: 'Bangkok Bank', accountNumber: '123-4-56789-0', accountHolder: 'Ulearn Academy Thailand', currency: 'Baht', description: 'Thai Baht bank transfer' },
     ];
 
     for (const b of banks) {
@@ -949,7 +949,7 @@ async function seed() {
     console.log('⚙️  Creating system settings...');
 
     const settings = [
-      { key: 'platform.name', value: 'Nexus LMS', valueType: 'string', category: 'general', description: 'Platform display name' },
+      { key: 'platform.name', value: 'Ulearn Academy', valueType: 'string', category: 'general', description: 'Platform display name' },
       { key: 'platform.defaultCommissionRate', value: '20', valueType: 'number', category: 'finance', description: 'Default commission rate for new instructors (%)' },
       { key: 'platform.maintenanceMode', value: 'false', valueType: 'boolean', category: 'general', description: 'Enable maintenance mode' },
       { key: 'platform.minPayoutAmount', value: '50', valueType: 'number', category: 'finance', description: 'Minimum payout request amount (USDT)' },

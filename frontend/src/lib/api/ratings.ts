@@ -94,14 +94,14 @@ export async function createCourseRating(
   courseId: string,
   data: CreateCourseRatingDto,
 ): Promise<CourseRating> {
-  return post(`/ratings/courses/${courseId}`, data);
+  return post<CourseRating, CreateCourseRatingDto>(`/ratings/courses/${courseId}`, data);
 }
 
 export async function updateCourseRating(
   courseId: string,
   data: UpdateCourseRatingDto,
 ): Promise<CourseRating> {
-  return put(`/ratings/courses/${courseId}`, data);
+  return put<CourseRating, UpdateCourseRatingDto>(`/ratings/courses/${courseId}`, data);
 }
 
 export async function getCourseRatings(
@@ -125,7 +125,15 @@ export async function getCourseRatings(
   if (options?.limit) params.append('limit', options.limit.toString());
   if (options?.sortBy) params.append('sortBy', options.sortBy);
 
-  return get(
+  return get<{
+    ratings: CourseRating[];
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+  }>(
     `/ratings/courses/${courseId}?${params.toString()}`,
   );
 }
@@ -133,14 +141,14 @@ export async function getCourseRatings(
 export async function getCourseRatingStats(
   courseId: string,
 ): Promise<RatingStats> {
-  return get(`/ratings/courses/${courseId}/stats`);
+  return get<RatingStats>(`/ratings/courses/${courseId}/stats`);
 }
 
 export async function getMyCourseRating(
   courseId: string,
 ): Promise<CourseRating | null> {
   try {
-    const rating = await get(`/ratings/courses/${courseId}/my-rating`);
+    const rating = await get<CourseRating>(`/ratings/courses/${courseId}/my-rating`);
     return rating || null;
   } catch (error: any) {
     // 404 means no rating exists yet, which is fine
@@ -157,14 +165,14 @@ export async function createInstructorRating(
   instructorId: string,
   data: CreateInstructorRatingDto,
 ): Promise<InstructorRating> {
-  return post(`/ratings/instructors/${instructorId}`, data);
+  return post<InstructorRating, CreateInstructorRatingDto>(`/ratings/instructors/${instructorId}`, data);
 }
 
 export async function updateInstructorRating(
   instructorId: string,
   data: UpdateInstructorRatingDto,
 ): Promise<InstructorRating> {
-  return put(`/ratings/instructors/${instructorId}`, data);
+  return put<InstructorRating, UpdateInstructorRatingDto>(`/ratings/instructors/${instructorId}`, data);
 }
 
 export async function getInstructorRatings(
@@ -188,7 +196,15 @@ export async function getInstructorRatings(
   if (options?.limit) params.append('limit', options.limit.toString());
   if (options?.sortBy) params.append('sortBy', options.sortBy);
 
-  return get(
+  return get<{
+    ratings: InstructorRating[];
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+  }>(
     `/ratings/instructors/${instructorId}?${params.toString()}`,
   );
 }
@@ -196,7 +212,7 @@ export async function getInstructorRatings(
 export async function getInstructorRatingStats(
   instructorId: string,
 ): Promise<RatingStats> {
-  return get(`/ratings/instructors/${instructorId}/stats`);
+  return get<RatingStats>(`/ratings/instructors/${instructorId}/stats`);
 }
 
 // Optional helper: get current student's instructor rating (if any)
@@ -204,7 +220,7 @@ export async function getMyInstructorRating(
   instructorId: string,
 ): Promise<InstructorRating | null> {
   try {
-    const rating = await get(`/ratings/instructors/${instructorId}/my-rating`);
+    const rating = await get<InstructorRating>(`/ratings/instructors/${instructorId}/my-rating`);
     return rating || null;
   } catch (error: any) {
     // 404 means no rating exists yet, which is fine
@@ -246,20 +262,28 @@ export async function adminGetCourseRatings(
     ? `/admin/ratings/courses?${queryString}`
     : '/admin/ratings/courses';
 
-  return get(url);
+  return get<{
+    ratings: CourseRating[];
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+  }>(url);
 }
 
 export async function adminToggleCourseRatingVisibility(
   ratingId: string,
   isHidden: boolean,
 ): Promise<CourseRating> {
-  return patch(`/admin/ratings/courses/${ratingId}/visibility`, { isHidden });
+  return patch<CourseRating, { isHidden: boolean }>(`/admin/ratings/courses/${ratingId}/visibility`, { isHidden });
 }
 
 export async function adminDeleteCourseRating(
   ratingId: string,
 ): Promise<{ message: string }> {
-  return del(`/admin/ratings/courses/${ratingId}`);
+  return del<{ message: string }>(`/admin/ratings/courses/${ratingId}`);
 }
 
 export async function adminGetInstructorRatings(
@@ -285,14 +309,22 @@ export async function adminGetInstructorRatings(
     ? `/admin/ratings/instructors?${queryString}`
     : '/admin/ratings/instructors';
 
-  return get(url);
+  return get<{
+    ratings: InstructorRating[];
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+  }>(url);
 }
 
 export async function adminToggleInstructorRatingVisibility(
   ratingId: string,
   isHidden: boolean,
 ): Promise<InstructorRating> {
-  return patch(`/admin/ratings/instructors/${ratingId}/visibility`, {
+  return patch<InstructorRating, { isHidden: boolean }>(`/admin/ratings/instructors/${ratingId}/visibility`, {
     isHidden,
   });
 }
@@ -300,5 +332,5 @@ export async function adminToggleInstructorRatingVisibility(
 export async function adminDeleteInstructorRating(
   ratingId: string,
 ): Promise<{ message: string }> {
-  return del(`/admin/ratings/instructors/${ratingId}`);
+  return del<{ message: string }>(`/admin/ratings/instructors/${ratingId}`);
 }

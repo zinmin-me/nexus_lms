@@ -1,10 +1,11 @@
-# Nexus LMS Theme System
+# Ulearn Academy Theme System
 
 A comprehensive, production-ready dark/light mode theme system optimized for learning management systems.
 
 ## Architecture
 
 ### File Structure
+
 ```
 src/theme/
 ├── tokens.ts      # Semantic token definitions
@@ -22,12 +23,14 @@ src/components/theme/
 ## Design Philosophy
 
 ### Light Mode
+
 - **Background**: Soft slate (#F8FAFC) - Reduces eye strain during long sessions
 - **Surface**: Pure white (#FFFFFF) - Maximum contrast for cards
 - **Text**: High contrast (#0F172A) - Excellent readability
 - **Primary**: Professional blue (#2563EB) - Trustworthy, modern
 
 ### Dark Mode
+
 - **Background**: Deep blue-gray (#0B1220) - Comfortable for extended use
 - **Surface**: Slate-900 (#0F172A) - Subtle elevation without harsh contrast
 - **Text**: Soft white (#E5E7EB) - Readable without being harsh
@@ -47,16 +50,14 @@ src/components/theme/
 ### Basic Usage
 
 ```tsx
-import { useTheme } from '@/contexts/theme-context';
+import { useTheme } from "@/contexts/theme-context";
 
 function MyComponent() {
   const { theme, toggleTheme } = useTheme();
-  
+
   return (
     <div className="bg-[var(--surface)] text-[var(--text-primary)]">
-      <button onClick={toggleTheme}>
-        Current theme: {theme}
-      </button>
+      <button onClick={toggleTheme}>Current theme: {theme}</button>
     </div>
   );
 }
@@ -90,7 +91,7 @@ function MyComponent() {
 ### Theme Toggle Component
 
 ```tsx
-import { ThemeToggle } from '@/components/theme/theme-toggle';
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 function Navbar() {
   return (
@@ -127,16 +128,19 @@ function Navbar() {
 ## LMS-Specific Optimizations
 
 ### Student Learning Pages
+
 - Soft backgrounds reduce eye strain during long sessions
 - High text contrast for readability
 - Comfortable dark mode for night learning
 
 ### Instructor Dashboards
+
 - Clear visual hierarchy
 - Status colors for analytics
 - Professional appearance
 
 ### Admin Panels
+
 - High contrast for data tables
 - Clear status indicators
 - Professional, trustworthy appearance
@@ -144,6 +148,7 @@ function Navbar() {
 ## Integration
 
 The theme system is automatically integrated via:
+
 1. `ThemeProvider` in `app/layout.tsx`
 2. CSS variables in `globals.css`
 3. `ThemeToggle` component in navbar

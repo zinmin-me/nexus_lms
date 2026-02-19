@@ -6,8 +6,12 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/auth-context';
 import { GoogleAuthButton } from '@/components/auth/google-auth-button';
+import { Suspense } from 'react';
 
-export default function LoginPage() {
+export const dynamic = 'force-dynamic';
+
+// Separate component to handle search params
+function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -140,5 +144,13 @@ export default function LoginPage() {
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

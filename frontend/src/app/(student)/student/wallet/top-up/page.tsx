@@ -57,7 +57,7 @@ export default function WalletTopUpPage() {
           setSelectedBank(banksData[0]);
           setFormData((prev) => ({ ...prev, bankId: banksData[0].id }));
         }
-        setWalletBalance(balanceData.balance);
+        setWalletBalance(balanceData.balance ?? null);
       } catch (err) {
         setError(
           err instanceof Error ? err.message : 'Failed to load data',
@@ -211,11 +211,10 @@ export default function WalletTopUpPage() {
                   setSelectedBank(bank);
                   setFormData((prev) => ({ ...prev, bankId: bank.id }));
                 }}
-                className={`flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-colors ${
-                  formData.bankId === bank.id
+                className={`flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-colors ${formData.bankId === bank.id
                     ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/30'
                     : 'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600'
-                }`}
+                  }`}
               >
                 {bank.logoUrl && (
                   <img
@@ -259,11 +258,10 @@ export default function WalletTopUpPage() {
                   <button
                     type="button"
                     onClick={() => handleCopyAccountNumber(selectedBank.accountNumber)}
-                    className={`rounded-md px-2 py-1 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 ${
-                      copied
+                    className={`rounded-md px-2 py-1 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 ${copied
                         ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600'
-                    }`}
+                      }`}
                     title="Copy account number"
                   >
                     {copied ? 'Copied' : 'Copy'}

@@ -1,4 +1,4 @@
-# Nexus LMS - Windows Server 2022 Deployment Guide (With Domain + SSL)
+# Ulearn Academy - Windows Server 2022 Deployment Guide (With Domain + SSL)
 
 ## Architecture
 
@@ -18,7 +18,7 @@ Internet → IIS (port 80/443, reverse proxy)
 - Windows Server 2022 (minimum **2GB RAM**, 1 vCPU)
 - A domain name pointed to your server IP (A record)
 - Remote Desktop (RDP) access as Administrator
-- GitHub repository: https://github.com/zinmin-me/nexus_lms.git
+- GitHub repository: https://github.com/zinmin-me/ulearn-academy.git
 
 ---
 
@@ -44,8 +44,8 @@ Set-ExecutionPolicy RemoteSigned -Force
 
 ```powershell
 cd C:\
-git clone https://github.com/zinmin-me/nexus_lms.git C:\nexus-lms
-cd C:\nexus-lms
+git clone https://github.com/zinmin-me/ulearn-academy.git C:\ulearn-academy
+cd C:\ulearn-academy
 .\deploy\setup-server.ps1 -DBPassword "YourSecureDBPassword"
 ```
 
@@ -100,7 +100,7 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_your_key
 ## Step 5: First Deployment
 
 ```powershell
-cd C:\nexus-lms
+cd C:\ulearn-academy
 .\deploy\first-deploy.ps1
 ```
 
@@ -135,6 +135,7 @@ cd C:\win-acme
 ```
 
 Follow the prompts:
+
 1. Choose **N** (Create certificate with default settings)
 2. Choose **1** (Single binding of an IIS site)
 3. Select your site
@@ -161,20 +162,20 @@ New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value "C:\Wi
 
 Go to **GitHub repo → Settings → Secrets → Actions**:
 
-| Secret         | Value                                      |
-|----------------|--------------------------------------------|
-| `VPS_HOST`     | Your server IP                             |
-| `VPS_USER`     | `Administrator`                            |
-| `VPS_SSH_KEY`  | Your SSH private key                       |
-| `VPS_PORT`     | `22`                                       |
+| Secret        | Value                |
+| ------------- | -------------------- |
+| `VPS_HOST`    | Your server IP       |
+| `VPS_USER`    | `Administrator`      |
+| `VPS_SSH_KEY` | Your SSH private key |
+| `VPS_PORT`    | `22`                 |
 
 ### Generate and Add SSH Key
 
 On your local machine:
 
 ```bash
-ssh-keygen -t ed25519 -C "github-deploy" -f ~/.ssh/nexus_deploy
-cat ~/.ssh/nexus_deploy.pub
+ssh-keygen -t ed25519 -C "github-deploy" -f ~/.ssh/ulearn_deploy
+cat ~/.ssh/ulearn_deploy.pub
 ```
 
 On the server, add the public key:
@@ -210,7 +211,7 @@ iisreset /status           # Check status
 ### Database
 
 ```powershell
-cd C:\nexus-lms\backend
+cd C:\ulearn-academy\backend
 npm run migration:show     # Migration status
 npm run migration:run      # Run migrations
 npm run migration:revert   # Rollback
@@ -219,7 +220,7 @@ npm run migration:revert   # Rollback
 ### Manual Deploy
 
 ```powershell
-cd C:\nexus-lms
+cd C:\ulearn-academy
 git pull origin main
 cd backend; npm install; npx nest build; npx ts-node -r tsconfig-paths/register node_modules/typeorm/cli.js -d src/data-source.ts migration:run
 cd ..\frontend; npm install; npx next build
@@ -267,7 +268,7 @@ pm2 restart all
 ```powershell
 # Manual backup
 $env:PGPASSWORD = "YourPassword"
-pg_dump -U nexus_user nexus_lms_db > "C:\nexus-lms-backups\db_$(Get-Date -Format 'yyyyMMdd').sql"
+pg_dump -U nexus_user nexus_lms_db > "C:\ulearn-academy-backups\db_$(Get-Date -Format 'yyyyMMdd').sql"
 
 # Setup daily scheduled backup (see DEPLOYMENT-IP.md for full script)
 ```

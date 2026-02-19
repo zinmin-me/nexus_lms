@@ -30,6 +30,7 @@ export interface CreateManualPaymentDto {
   currency?: 'MMK' | 'Baht' | 'USDT';
   network?: string;
   transactionId: string;
+  transactionDate?: string;
   bankId: string;
   screenshotUrl?: string;
 }

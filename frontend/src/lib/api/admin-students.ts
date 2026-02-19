@@ -120,7 +120,7 @@ export const adminStudentsApi = {
   },
 
   forceLogout: (id: string): Promise<{ success: boolean }> => {
-    return post<{ success: boolean }>(`/admin/students/${id}/logout`, {});
+    return post<{ success: boolean }, {}>(`/admin/students/${id}/logout`, {});
   },
 
   resetPassword: (

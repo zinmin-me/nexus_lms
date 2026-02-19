@@ -68,7 +68,7 @@ export function InstructorRatingForm({
         await updateInstructorRating(instructorId, data);
         toast.success('Instructor rating updated successfully');
       } else {
-        await createInstructorRating(instructorId, data);
+        await createInstructorRating(instructorId, data as CreateInstructorRatingDto);
         toast.success('Thank you for rating this instructor!');
       }
 

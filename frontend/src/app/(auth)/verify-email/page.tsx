@@ -5,7 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { verifyOtp, resendOtp } from '@/lib/api/auth';
 import { setTokens } from '@/lib/utils/token';
 
-export default function VerifyEmailPage() {
+import { Suspense } from 'react';
+
+export const dynamic = 'force-dynamic';
+
+function VerifyEmailForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get('email') || '';
@@ -125,6 +129,14 @@ export default function VerifyEmailPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <VerifyEmailForm />
+    </Suspense>
   );
 }
 

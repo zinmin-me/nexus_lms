@@ -152,7 +152,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setThemeMode(newMode);
     
     // Immediately apply the new theme (don't wait for useEffect)
-    const resolvedTheme = newMode === 'system' ? getSystemTheme() : newMode;
+    const resolvedTheme = newMode;
     setTheme(resolvedTheme);
     applyTheme(resolvedTheme);
   }, [themeMode, theme]);

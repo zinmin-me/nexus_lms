@@ -1,4 +1,4 @@
-# Nexus LMS Theme System Documentation
+# Ulearn Academy Theme System Documentation
 
 ## Overview
 
@@ -27,24 +27,28 @@ src/
 ## Design Philosophy
 
 ### Light Mode
+
 - **Background**: `#F8FAFC` (Slate-50) - Soft, comfortable background that reduces eye strain
 - **Surface**: `#FFFFFF` (Pure white) - Maximum contrast for cards and elevated surfaces
 - **Text Primary**: `#0F172A` (Slate-900) - High contrast for excellent readability
 - **Primary**: `#2563EB` (Blue-600) - Professional, trustworthy brand color
 
 **Optimized for:**
+
 - Daytime learning sessions
 - High contrast readability
 - Professional appearance
 - Reduced eye strain
 
 ### Dark Mode
+
 - **Background**: `#0B1220` (Custom dark blue-gray) - Deep, comfortable for extended use
 - **Surface**: `#0F172A` (Slate-900) - Subtle elevation without harsh contrast
 - **Text Primary**: `#E5E7EB` (Slate-200) - Readable without being harsh
 - **Primary**: `#3B82F6` (Blue-500) - Brighter for better visibility in dark mode
 
 **Optimized for:**
+
 - Extended learning sessions (reduced eye strain)
 - Night-time usage
 - Professional dashboards and analytics
@@ -65,19 +69,19 @@ src/
 ### Basic Theme Hook
 
 ```tsx
-import { useTheme } from '@/contexts/theme-context';
+import { useTheme } from "@/contexts/theme-context";
 
 function MyComponent() {
   const { theme, themeMode, toggleTheme, setThemeMode } = useTheme();
-  
+
   return (
     <div>
       <p>Current theme: {theme}</p>
       <p>Theme mode: {themeMode}</p>
       <button onClick={toggleTheme}>Toggle Theme</button>
-      <button onClick={() => setThemeMode('system')}>Use System</button>
-      <button onClick={() => setThemeMode('light')}>Light</button>
-      <button onClick={() => setThemeMode('dark')}>Dark</button>
+      <button onClick={() => setThemeMode("system")}>Use System</button>
+      <button onClick={() => setThemeMode("light")}>Light</button>
+      <button onClick={() => setThemeMode("dark")}>Dark</button>
     </div>
   );
 }
@@ -121,7 +125,7 @@ function MyComponent() {
 ### Using the Theme Toggle Component
 
 ```tsx
-import { ThemeToggle } from '@/components/theme/theme-toggle';
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 function Navbar() {
   return (
@@ -135,17 +139,19 @@ function Navbar() {
 ### Using Theme Colors Hook
 
 ```tsx
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useThemeColors } from "@/hooks/use-theme-colors";
 
 function MyComponent() {
   const colors = useThemeColors();
-  
+
   return (
-    <div style={{ 
-      backgroundColor: colors.surface, 
-      color: colors.textPrimary,
-      borderColor: colors.border 
-    }}>
+    <div
+      style={{
+        backgroundColor: colors.surface,
+        color: colors.textPrimary,
+        borderColor: colors.border,
+      }}
+    >
       Styled with theme colors
     </div>
   );
@@ -155,105 +161,126 @@ function MyComponent() {
 ## Color System Reference
 
 ### Background Colors
+
 - `--bg`: Main background color
 - `--bg-secondary`: Secondary background (subtle variation)
 - `--surface`: Card/elevated surface background
 - `--surface-hover`: Hover state for surfaces
 
 ### Primary Colors
+
 - `--primary`: Primary brand color
 - `--primary-hover`: Primary color on hover
 - `--primary-light`: Light variant for backgrounds
 - `--primary-dark`: Dark variant
 
 ### Secondary Colors
+
 - `--secondary`: Secondary accent color
 - `--secondary-hover`: Secondary on hover
 - `--secondary-light`: Light variant
 
 ### Accent Colors
+
 - `--accent`: Success/positive actions
 - `--accent-hover`: Accent on hover
 
 ### Status Colors
+
 - `--success`, `--success-light`, `--success-dark`
 - `--warning`, `--warning-light`, `--warning-dark`
 - `--error`, `--error-light`, `--error-dark`
 - `--info`, `--info-light`
 
 ### Text Colors
+
 - `--text-primary`: Main text color (high contrast)
 - `--text-secondary`: Secondary text
 - `--text-muted`: Muted/less important text
 - `--text-inverse`: Inverse text (for dark backgrounds)
 
 ### Border Colors
+
 - `--border`: Standard border color
 - `--border-light`: Subtle borders
 - `--border-dark`: More visible borders
 
 ### Interactive States
+
 - `--focus`: Focus ring color
 - `--focus-ring`: Focus ring with opacity
 
 ### Shadows
+
 - `--shadow-sm`: Small shadow
 - `--shadow`: Default shadow
 - `--shadow-md`: Medium shadow
 - `--shadow-lg`: Large shadow
 
 ### Overlay
+
 - `--overlay`: Modal/overlay background
 
 ## Integration Points
 
 ### 1. Root Layout (`app/layout.tsx`)
+
 - ThemeProvider wraps the entire app
 - Inline script prevents FOUC
 - `suppressHydrationWarning` on `<html>` to prevent hydration warnings
 
 ### 2. Global CSS (`app/globals.css`)
+
 - CSS variables defined with light theme defaults
 - Variables updated dynamically by ThemeProvider
 - Smooth transitions on body element
 
 ### 3. Navbar (`components/layout/navbar.tsx`)
+
 - ThemeToggle component added next to LanguageSwitcher
 
 ### 4. Panel Layouts
+
 - Admin, Instructor, and Student layouts include ThemeToggle
 - Positioned next to LanguageSwitcher in top-right
 
 ## Accessibility
 
 ### Contrast Ratios
+
 All text colors meet WCAG AA standards:
+
 - Light mode: `--text-primary` on `--bg`: 15.8:1
 - Dark mode: `--text-primary` on `--bg`: 12.6:1
 
 ### Focus States
+
 - Clear focus indicators with `--focus-ring`
 - Visible focus rings for keyboard navigation
 
 ### Color Independence
+
 - Status indicators use shape and text, not just color
 - Icons and labels accompany color-coded elements
 
 ## LMS-Specific Optimizations
 
 ### Student Learning Pages
+
 - Soft backgrounds reduce eye strain during long sessions
 - High text contrast for readability
 - Comfortable dark mode for night learning
 - Smooth transitions prevent distraction
 
 ### Instructor Dashboards
+
 - Clear visual hierarchy
 - Status colors for analytics and metrics
 - Professional appearance
 - Readable charts and graphs
 
 ### Admin Panels
+
 - High contrast for data tables
 - Clear status indicators
 - Professional, trustworthy appearance
@@ -262,21 +289,25 @@ All text colors meet WCAG AA standards:
 ## Technical Details
 
 ### Theme Persistence
-- Stored in `localStorage` with key `nexus-lms-theme`
+
+- Stored in `localStorage` with key `ulearn-academy-theme`
 - Values: `'light'`, `'dark'`, or `'system'`
 - Automatically applied on page load
 
 ### System Theme Detection
+
 - Uses `window.matchMedia('(prefers-color-scheme: dark)')`
 - Listens for system theme changes
 - Updates automatically when system preference changes
 
 ### FOUC Prevention
+
 - Inline script in `<head>` runs before React hydration
 - Applies theme class immediately
 - Prevents flash of unstyled content
 
 ### Tailwind Integration
+
 - Uses `dark:` class strategy
 - CSS variables work seamlessly with Tailwind
 - Can use both `dark:` classes and CSS variables
@@ -286,11 +317,13 @@ All text colors meet WCAG AA standards:
 ### Replacing Hard-coded Colors
 
 **Before:**
+
 ```tsx
 <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50">
 ```
 
 **After:**
+
 ```tsx
 <div className="bg-[var(--surface)] text-[var(--text-primary)]">
 ```
@@ -298,11 +331,13 @@ All text colors meet WCAG AA standards:
 ### Replacing Status Colors
 
 **Before:**
+
 ```tsx
 <div className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
 ```
 
 **After:**
+
 ```tsx
 <div className="bg-[var(--success-light)] text-[var(--success-dark)]">
 ```
@@ -328,16 +363,19 @@ All text colors meet WCAG AA standards:
 ## Troubleshooting
 
 ### Theme not applying
+
 - Check that ThemeProvider wraps your component tree
 - Verify CSS variables are defined in globals.css
 - Check browser console for JavaScript errors
 
 ### Flash of unstyled content
+
 - Ensure inline script is in `<head>` of layout
 - Check that `suppressHydrationWarning` is on `<html>`
 - Verify script runs before React hydration
 
 ### Theme toggle not working
+
 - Ensure ThemeProvider is in the component tree
 - Check localStorage permissions
 - Verify theme context is properly exported

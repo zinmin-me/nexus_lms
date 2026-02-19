@@ -43,7 +43,7 @@ export interface RejectRequestDto {
 
 export const coursePublishRequestsApi = {
   createRequest: (courseId: string): Promise<CoursePublishRequest> => {
-    return post<CoursePublishRequest>(`/course-publish-requests/course/${courseId}`);
+    return post<CoursePublishRequest, {}>(`/course-publish-requests/course/${courseId}`, {});
   },
 
   getPendingRequests: (): Promise<CoursePublishRequest[]> => {
@@ -59,7 +59,7 @@ export const coursePublishRequestsApi = {
   },
 
   approveRequest: (requestId: string): Promise<any> => {
-    return patch<any>(`/course-publish-requests/${requestId}/approve`);
+    return patch<any, {}>(`/course-publish-requests/${requestId}/approve`, {});
   },
 
   rejectRequest: (requestId: string, reason?: string): Promise<CoursePublishRequest> => {

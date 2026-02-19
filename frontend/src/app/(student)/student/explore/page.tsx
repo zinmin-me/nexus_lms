@@ -24,11 +24,11 @@ export default function StudentExplorePage() {
     const [enrolledCourseIds, setEnrolledCourseIds] = useState<Set<string>>(new Set());
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    
+
     // Checkout modal state
     const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
     const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-        const [walletBalances, setWalletBalances] = useState<{ MMK: number; Baht: number; USDT: number } | null>(null);
+    const [walletBalances, setWalletBalances] = useState<{ MMK: number; Baht: number; USDT: number } | null>(null);
     const [processing, setProcessing] = useState(false);
     const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
@@ -239,19 +239,19 @@ export default function StudentExplorePage() {
                                     )}
                                     <div className="flex items-center gap-4">
                                         {(() => {
-                                          const coursePrice = getCoursePrice(course, currency);
-                                          return coursePrice !== undefined && coursePrice > 0 ? (
-                                            <div className="flex items-center gap-1">
-                                              <span className="font-medium">{t('panel.studentPrice')}</span>
-                                              <span className="font-semibold text-slate-900 dark:text-slate-50">
-                                                {formatCurrency(coursePrice, currency, precision)}
-                                              </span>
-                                            </div>
-                                          ) : (
-                                            <span className="font-semibold text-green-600 dark:text-green-400">
-                                              {t('panel.studentFree')}
-                                            </span>
-                                          );
+                                            const coursePrice = getCoursePrice(course, currency);
+                                            return coursePrice !== undefined && coursePrice > 0 ? (
+                                                <div className="flex items-center gap-1">
+                                                    <span className="font-medium">{t('panel.studentPrice')}</span>
+                                                    <span className="font-semibold text-slate-900 dark:text-slate-50">
+                                                        {formatCurrency(coursePrice, currency, precision)}
+                                                    </span>
+                                                </div>
+                                            ) : (
+                                                <span className="font-semibold text-green-600 dark:text-green-400">
+                                                    {t('panel.studentFree')}
+                                                </span>
+                                            );
                                         })()}
                                         {course.durationMinutes > 0 && (
                                             <div className="flex items-center gap-1">
@@ -272,12 +272,12 @@ export default function StudentExplorePage() {
 
                                 {/* Actions */}
                                 <div className="mt-auto flex gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
-                                <Link
-                                    href={`/student/explore/${course.id}`}
-                                    className="flex-1 rounded-md bg-slate-100 px-3 py-2 text-center text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                                >
-                                    {t('panel.studentViewDetails')}
-                                </Link>
+                                    <Link
+                                        href={`/student/explore/${course.id}`}
+                                        className="flex-1 rounded-md bg-slate-100 px-3 py-2 text-center text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    >
+                                        {t('panel.studentViewDetails')}
+                                    </Link>
                                     {enrolledCourseIds.has(course.id) ? (
                                         <button
                                             type="button"
@@ -289,7 +289,7 @@ export default function StudentExplorePage() {
                                     ) : (() => {
                                         const coursePrice = getCoursePrice(course, currency);
                                         return coursePrice !== undefined && Number(coursePrice) > 0;
-                                      })() ? (
+                                    })() ? (
                                         <button
                                             type="button"
                                             onClick={() => openCheckoutModal(course)}
@@ -335,53 +335,53 @@ export default function StudentExplorePage() {
 
                         {/* Price */}
                         {(() => {
-                          const coursePrice = getCoursePrice(selectedCourse, currency);
-                          const priceValue = Number(coursePrice) || 0;
-                          return priceValue > 0 ? (
-                            <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
-                              <span className="text-lg font-semibold text-slate-900 dark:text-slate-50">
-                                {t('panel.price')}
-                              </span>
-                              <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                                {formatCurrency(priceValue, currency, precision)}
-                              </span>
-                            </div>
-                          ) : null;
+                            const coursePrice = getCoursePrice(selectedCourse, currency);
+                            const priceValue = Number(coursePrice) || 0;
+                            return priceValue > 0 ? (
+                                <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
+                                    <span className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                                        {t('panel.price')}
+                                    </span>
+                                    <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                                        {formatCurrency(priceValue, currency, precision)}
+                                    </span>
+                                </div>
+                            ) : null;
                         })()}
 
                         {/* Wallet Balance */}
                         {walletBalances && user && (
-                          <div className="mb-4">
-                            {(() => {
-                              const studentCurrency = user.preferredCurrency || 'USDT';
-                              const walletBalance = walletBalances[studentCurrency] || 0;
-                              const coursePrice = getCoursePrice(selectedCourse, studentCurrency);
-                              const priceValue = Number(coursePrice) || 0;
-                              return (
-                                <>
-                                  <div className="mb-2 flex items-center justify-between">
-                                    <span className="text-slate-600 dark:text-slate-400">
-                                      {t('panel.studentWalletBalance')} ({studentCurrency})
-                                    </span>
-                                    <span className="text-lg font-semibold text-slate-900 dark:text-slate-50">
-                                      {formatCurrency(walletBalance, studentCurrency, studentCurrency === 'MMK' ? 0 : 2)}
-                                    </span>
-                                  </div>
-                                  {priceValue > 0 && walletBalance < priceValue && (
-                                    <div className="mb-2 rounded-md bg-yellow-50 p-3 text-sm text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-300">
-                                      {t('panel.studentInsufficientBalance', { amount: formatCurrency(priceValue - walletBalance, studentCurrency, studentCurrency === 'MMK' ? 0 : 2) })}
-                                    </div>
-                                  )}
-                                  <Link
-                                    href="/student/wallet"
-                                    className="text-sm text-blue-600 hover:underline dark:text-blue-400"
-                                  >
-                                    {t('panel.studentTopUpWallet')}
-                                  </Link>
-                                </>
-                              );
-                            })()}
-                          </div>
+                            <div className="mb-4">
+                                {(() => {
+                                    const studentCurrency = user.preferredCurrency || 'USDT';
+                                    const walletBalance = walletBalances[studentCurrency] || 0;
+                                    const coursePrice = getCoursePrice(selectedCourse, studentCurrency);
+                                    const priceValue = Number(coursePrice) || 0;
+                                    return (
+                                        <>
+                                            <div className="mb-2 flex items-center justify-between">
+                                                <span className="text-slate-600 dark:text-slate-400">
+                                                    {t('panel.studentWalletBalance')} ({studentCurrency})
+                                                </span>
+                                                <span className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                                                    {formatCurrency(walletBalance, studentCurrency, studentCurrency === 'MMK' ? 0 : 2)}
+                                                </span>
+                                            </div>
+                                            {priceValue > 0 && walletBalance < priceValue && (
+                                                <div className="mb-2 rounded-md bg-yellow-50 p-3 text-sm text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-300">
+                                                    {t('panel.studentInsufficientBalance', { amount: formatCurrency(priceValue - walletBalance, studentCurrency, studentCurrency === 'MMK' ? 0 : 2) })}
+                                                </div>
+                                            )}
+                                            <Link
+                                                href="/student/wallet"
+                                                className="text-sm text-blue-600 hover:underline dark:text-blue-400"
+                                            >
+                                                {t('panel.studentTopUpWallet')}
+                                            </Link>
+                                        </>
+                                    );
+                                })()}
+                            </div>
                         )}
 
                         {/* Error */}
@@ -406,13 +406,16 @@ export default function StudentExplorePage() {
                                 onClick={handlePurchase}
                                 disabled={
                                     processing ||
-                                    (walletBalances && user &&
+                                    !!(
+                                        walletBalances &&
+                                        user &&
                                         (() => {
-                                          const studentCurrency = user.preferredCurrency || 'USDT';
-                                          const walletBalance = walletBalances[studentCurrency] || 0;
-                                          const coursePrice = getCoursePrice(selectedCourse, studentCurrency);
-                                          return Number(coursePrice) > 0 && walletBalance < Number(coursePrice);
-                                        })())
+                                            const studentCurrency = user.preferredCurrency || 'USDT';
+                                            const walletBalance = walletBalances[studentCurrency] || 0;
+                                            const coursePrice = getCoursePrice(selectedCourse, studentCurrency);
+                                            return Number(coursePrice) > 0 && walletBalance < Number(coursePrice);
+                                        })()
+                                    )
                                 }
                                 className="flex-1 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
@@ -423,9 +426,9 @@ export default function StudentExplorePage() {
                                         const studentCurrency = user.preferredCurrency || 'USDT';
                                         const coursePrice = getCoursePrice(selectedCourse, studentCurrency);
                                         return Number(coursePrice) > 0
-                                          ? t('panel.studentPurchaseWithWallet')
-                                          : t('panel.studentEnrollFree');
-                                      })()}
+                                            ? t('panel.studentPurchaseWithWallet')
+                                            : t('panel.studentEnrollFree');
+                                    })()}
                             </button>
                         </div>
                     </div>

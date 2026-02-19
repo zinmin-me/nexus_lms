@@ -140,18 +140,18 @@ export const instructorProfilesApi = {
   },
 
   approveInstructor: (instructorId: string): Promise<InstructorProfile> => {
-    return patch<InstructorProfile>(`/instructor-profiles/${instructorId}/approve`);
+    return patch<InstructorProfile, {}>(`/instructor-profiles/${instructorId}/approve`, {});
   },
 
   suspendInstructor: (instructorId: string): Promise<InstructorProfile> => {
-    return patch<InstructorProfile>(`/instructor-profiles/${instructorId}/suspend`);
+    return patch<InstructorProfile, {}>(`/instructor-profiles/${instructorId}/suspend`, {});
   },
 
   verifyInstructor: (
     instructorId: string,
     verificationStatus: VerificationStatus,
   ): Promise<InstructorProfile> => {
-    return patch<InstructorProfile>(`/instructor-profiles/${instructorId}/verify`, {
+    return patch<InstructorProfile, { verificationStatus: VerificationStatus }>(`/instructor-profiles/${instructorId}/verify`, {
       verificationStatus,
     });
   },

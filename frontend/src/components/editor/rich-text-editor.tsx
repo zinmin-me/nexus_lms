@@ -86,7 +86,7 @@ export function RichTextEditor({
     const timeoutId = setTimeout(() => {
       if (!editor.isDestroyed && editor) {
         try {
-          editor.commands.setContent(newContent, false);
+          editor.commands.setContent(newContent, { emitUpdate: false });
         } catch (error) {
           console.error('Error setting editor content:', error);
         }

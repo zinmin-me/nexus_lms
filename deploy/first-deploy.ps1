@@ -1,5 +1,5 @@
 # ──────────────────────────────────────────────────────────────
-# Nexus LMS - First Deployment (Windows Server)
+# Ulearn Academy - First Deployment (Windows Server)
 # Run as Administrator in PowerShell
 # Usage: .\deploy\first-deploy.ps1
 # ──────────────────────────────────────────────────────────────
@@ -11,7 +11,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 Write-Host "============================================" -ForegroundColor Cyan
-Write-Host "  Nexus LMS - First Deployment"
+Write-Host "  Ulearn Academy - First Deployment"
 Write-Host "============================================" -ForegroundColor Cyan
 
 # ── Check .env files ─────────────────────────────────────────
