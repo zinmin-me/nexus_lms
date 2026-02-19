@@ -11,6 +11,10 @@ async function bootstrap() {
   // Middleware to capture raw body for Stripe webhooks
   app.use('/payments/webhook', express.raw({ type: 'application/json' }));
 
+  // Increase body size limit for video uploads
+  app.use(express.json({ limit: '2gb' }));
+  app.use(express.urlencoded({ extended: true, limit: '2gb' }));
+
   // Serve static files from uploads directory (images, videos, etc.)
   app.useStaticAssets(join(process.cwd(), 'uploads'), {
     prefix: '/uploads/',
