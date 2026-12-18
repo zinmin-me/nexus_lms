@@ -29,7 +29,7 @@ export function Navbar() {
 
   // Use platform settings if available, otherwise fallback to translation
   const rawAppName = platformSettings['platform.name'] || t('nav.appName');
-  const appName = typeof rawAppName === 'string' ? rawAppName : 'Ulearn Academy';
+  const appName = typeof rawAppName === 'string' ? rawAppName : 'Nexus LMS';
   const logoUrl = platformSettings['platform.logoUrl'];
 
   // Determine words for mobile display logic
