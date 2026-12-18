@@ -1,4 +1,4 @@
-name: Deploy Ulearn Academy
+name: Deploy Nexus LMS
 
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
           port: ${{ secrets.PORT || 22 }}
           script: |
             # Navigate to project directory
-            cd /var/www/ulearn-academy/ulearn-academy
+            cd /var/www/nexus-lms/nexus-lms
 
             # Pull latest changes
             git pull origin main
