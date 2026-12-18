@@ -8,7 +8,7 @@ interface PlatformSettings {
 }
 
 const defaultSettings: PlatformSettings = {
-  name: 'Ulearn Academy',
+  name: 'Nexus LMS',
   logoUrl: null,
 };
 
