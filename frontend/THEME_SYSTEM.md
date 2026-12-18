@@ -1,4 +1,4 @@
-# Ulearn Academy Theme System Documentation
+# Nexus LMS Theme System Documentation
 
 ## Overview
 
@@ -290,7 +290,7 @@ All text colors meet WCAG AA standards:
 
 ### Theme Persistence
 
-- Stored in `localStorage` with key `ulearn-academy-theme`
+- Stored in `localStorage` with key `nexus-lms-theme`
 - Values: `'light'`, `'dark'`, or `'system'`
 - Automatically applied on page load
 
