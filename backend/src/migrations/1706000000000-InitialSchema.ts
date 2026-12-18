@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * Initial database schema migration for Ulearn Academy.
+ * Initial database schema migration for Nexus LMS.
  *
  * Creates all 31 tables, enum types, indexes, unique constraints,
  * and foreign key relationships required by the application.
