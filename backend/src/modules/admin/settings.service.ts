@@ -39,7 +39,7 @@ export class SettingsService {
         key: 'platform.name',
         category: 'platform',
         type: 'string',
-        defaultValue: 'Ulearn Academy',
+        defaultValue: 'Nexus LMS',
       },
       {
         key: 'platform.logoUrl',
