@@ -7,7 +7,7 @@
 @custom-variant dark (&&:where(.dark, .dark *));
 
 /**
- * Ulearn Academy Theme System
+ * Nexus LMS Theme System
  * 
  * CSS Variables for Light/Dark Theme
  * These are set dynamically by the ThemeProvider based on user preference
