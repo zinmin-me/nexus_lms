@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Ulearn Academy',
+  title: 'Nexus LMS',
   description: 'Modern learning management system for educators and students',
 };
 
