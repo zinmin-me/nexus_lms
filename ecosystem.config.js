@@ -1,13 +1,13 @@
 const path = require("path");
 const isWindows = process.platform === "win32";
 const logDir = isWindows
-  ? "C:\\ulearn-academy-logs"
-  : "/var/log/ulearn-academy";
+  ? "C:\\nexus-lms-logs"
+  : "/var/log/nexus-lms";
 
 module.exports = {
   apps: [
     {
-      name: "ulearn-backend",
+      name: "nexus-backend",
       cwd: "./backend",
       script: "dist/main.js",
       instances: 1,
@@ -27,7 +27,7 @@ module.exports = {
       max_memory_restart: "512M",
     },
     {
-      name: "ulearn-frontend",
+      name: "nexus-frontend",
       cwd: "./frontend",
       script: isWindows
         ? "node_modules\\.bin\\next.cmd"
