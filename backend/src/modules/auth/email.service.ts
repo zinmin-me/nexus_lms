@@ -15,8 +15,8 @@ export class EmailService {
     const user = process.env.SMTP_USER;
     const pass = process.env.SMTP_PASS;
 
-    this.fromAddress = process.env.SMTP_FROM ?? 'no-reply@ulearn-academy.com';
-    this.appName = this.config.get<string>('app.platformName', 'Ulearn Academy');
+    this.fromAddress = process.env.SMTP_FROM ?? 'no-reply@nexus-lms.com';
+    this.appName = this.config.get<string>('app.platformName', 'Nexus LMS');
 
     this.transporter = nodemailer.createTransport({
       host,
