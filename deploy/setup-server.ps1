@@ -1,18 +1,18 @@
 # ──────────────────────────────────────────────────────────────
-# Ulearn Academy - Windows Server 2022 Setup Script
+# Nexus LMS - Windows Server 2022 Setup Script
 # Run as Administrator in PowerShell
 # Usage: .\deploy\setup-server.ps1 -DBPassword "YourSecurePassword"
 # ──────────────────────────────────────────────────────────────
 
 param(
     [string]$DBPassword = "NexusLMS2026!",
-    [string]$AppDir = "C:\ulearn-academy"
+    [string]$AppDir = "C:\nexus-lms"
 )
 
 $ErrorActionPreference = "Stop"
 
 Write-Host "============================================" -ForegroundColor Cyan
-Write-Host "  Ulearn Academy - Windows Server 2022 Setup"
+Write-Host "  Nexus LMS - Windows Server 2022 Setup"
 Write-Host "============================================" -ForegroundColor Cyan
 
 # ── 1. Install Chocolatey (package manager) ──────────────────
@@ -74,7 +74,7 @@ Write-Host "PostgreSQL configured." -ForegroundColor Green
 # ── 6. Clone repository ─────────────────────────────────────
 Write-Host "`n>>> [6/7] Cloning repository..." -ForegroundColor Yellow
 if (!(Test-Path "$AppDir\.git")) {
-    git clone https://github.com/zinmin-me/ulearn-academy.git $AppDir
+    git clone https://github.com/zinmin-me/nexus-lms.git $AppDir
 }
 Write-Host "Repository cloned to $AppDir" -ForegroundColor Green
 
@@ -151,10 +151,10 @@ iisreset /restart
 Write-Host "IIS configured as reverse proxy." -ForegroundColor Green
 
 # ── Create log directory ─────────────────────────────────────
-New-Item -ItemType Directory -Path "C:\ulearn-academy-logs" -Force | Out-Null
+New-Item -ItemType Directory -Path "C:\nexus-lms-logs" -Force | Out-Null
 
 # ── Open firewall port 80 ───────────────────────────────────
-New-NetFirewallRule -DisplayName "Ulearn Academy HTTP" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow -ErrorAction SilentlyContinue
+New-NetFirewallRule -DisplayName "Nexus LMS HTTP" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow -ErrorAction SilentlyContinue
 
 # ── Done ─────────────────────────────────────────────────────
 $ServerIP = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch "Loopback" } | Select-Object -First 1).IPAddress
