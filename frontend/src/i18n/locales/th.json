@@ -1,6 +1,6 @@
 {
   "nav": {
-    "appName": "Ulearn Academy",
+    "appName": "Nexus LMS",
     "login": "เข้าสู่ระบบ",
     "signUp": "สมัครสมาชิก",
     "logout": "ออกจากระบบ",
@@ -37,7 +37,7 @@
     "studentsCount": "นักศึกษา 10,000+ คน",
     "rating": "คะแนน 4.9/5",
     "coursesCount": "คอร์ส 500+ คอร์ส",
-    "whyChoose": "ทำไมต้องเลือก Ulearn Academy?",
+    "whyChoose": "ทำไมต้องเลือก Nexus LMS?",
     "whyChooseSubtitle": "ค้นหาสิ่งที่ทำให้การเรียนกับเราพิเศษ",
     "expertLedTitle": "คอร์สจากผู้เชี่ยวชาญ",
     "expertLedDesc": "เรียนรู้จากผู้เชี่ยวชาญในอุตสาหกรรมและผู้ทรงคุณวุฒิที่มีประสบการณ์จริงในทุกบทเรียน",
@@ -63,7 +63,7 @@
     "successStoriesSubtitle": "ดูว่านักเรียนของเราพูดถึงเราอย่างไร",
     "testimonial1Name": "Sarah Johnson",
     "testimonial1Role": "นักพัฒนาซอฟต์แวร์",
-    "testimonial1Text": "Ulearn Academy เปลี่ยนอาชีพฉัน! คอร์สครบครันและผู้สอนเชี่ยวชาญมาก ฉันได้งานในฝันภายใน 3 เดือน",
+    "testimonial1Text": "Nexus LMS เปลี่ยนอาชีพฉัน! คอร์สครบครันและผู้สอนเชี่ยวชาญมาก ฉันได้งานในฝันภายใน 3 เดือน",
     "testimonial2Name": "Michael Chen",
     "testimonial2Role": "นักวิทยาศาสตร์ข้อมูล",
     "testimonial2Text": "การเรียนแบบปฏิบัติและโปรเจกต์จริงช่วยให้ฉันเชี่ยวชาญทักษะที่ใช้ทุกวันในการทำงาน การลงทุนที่ดีที่สุดในด้านการศึกษาของฉัน!",
