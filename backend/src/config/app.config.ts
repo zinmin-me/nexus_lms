@@ -3,9 +3,9 @@ import { registerAs } from '@nestjs/config';
 export default registerAs('app', () => ({
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: parseInt(process.env.PORT ?? '3000', 10),
-  jwtSecret: process.env.JWT_SECRET ?? 'changeme',
+  jwtSecret: process.env.JWT_SECRET ?? '',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '15m', // Short-lived access token
-  jwtRefreshSecret: process.env.JWT_REFRESH_SECRET ?? 'refresh-secret',
+  jwtRefreshSecret: process.env.JWT_REFRESH_SECRET ?? '',
   jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN ?? '7d', // Long-lived refresh token
   stripeSecretKey: process.env.STRIPE_SECRET_KEY ?? '',
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',
