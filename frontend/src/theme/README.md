@@ -1,4 +1,4 @@
-# Ulearn Academy Theme System
+# Nexus LMS Theme System
 
 A comprehensive, production-ready dark/light mode theme system optimized for learning management systems.
 
