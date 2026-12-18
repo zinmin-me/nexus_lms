@@ -1,4 +1,4 @@
-# Ulearn Academy - Windows Server 2022 Deployment Guide (IP-only, No Domain/SSL)
+# Nexus LMS - Windows Server 2022 Deployment Guide (IP-only, No Domain/SSL)
 
 ## Architecture
 
@@ -63,7 +63,7 @@ n
 ## Step 5: Run Setup Script
 
 ```powershell
-cd C:\ulearn-academy
+cd C:\nexus-lms
 .\deploy\setup-server.ps1 -DBPassword "YourSecurePassword123"
 ```
 
@@ -84,7 +84,7 @@ Wait for it to finish (5-10 minutes). It will print your server IP and next step
 ### 6a. Backend `.env`
 
 ```powershell
-cd C:\ulearn-academy
+cd C:\nexus-lms
 Copy-Item backend\.env.example backend\.env
 notepad backend\.env
 ```
@@ -132,7 +132,7 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
 SMTP_PASS=your-app-password
-SMTP_FROM="Ulearn Academy <no-reply@ulearn-academy.com>"
+SMTP_FROM="Nexus LMS <no-reply@nexus-lms.com>"
 ```
 
 Save and close Notepad.
@@ -157,7 +157,7 @@ Save and close.
 ## Step 7: First Deployment
 
 ```powershell
-cd C:\ulearn-academy
+cd C:\nexus-lms
 .\deploy\first-deploy.ps1
 ```
 
@@ -186,8 +186,8 @@ You should see:
 ┌─────────────────┬────┬───────┬────────┐
 │ Name            │ id │ mode  │ status │
 ├─────────────────┼────┼───────┼────────┤
-│ ulearn-backend   │ 0  │ fork  │ online │
-│ ulearn-frontend  │ 1  │ fork  │ online │
+│ nexus-backend   │ 0  │ fork  │ online │
+│ nexus-frontend  │ 1  │ fork  │ online │
 └─────────────────┴────┴───────┴────────┘
 ```
 
@@ -197,7 +197,7 @@ Open your browser and go to:
 http://YOUR_SERVER_IP
 ```
 
-Your Ulearn Academy should be live!
+Your Nexus LMS should be live!
 
 ---
 
@@ -234,12 +234,12 @@ New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value "C:\Wi
 ### 10b. Generate SSH Key (on your local machine)
 
 ```bash
-ssh-keygen -t ed25519 -C "github-deploy" -f ~/.ssh/ulearn_deploy
+ssh-keygen -t ed25519 -C "github-deploy" -f ~/.ssh/nexus_deploy
 ```
 
 ### 10c. Add Public Key to Server
 
-Copy the content of `~/.ssh/ulearn_deploy.pub` and add it to the server:
+Copy the content of `~/.ssh/nexus_deploy.pub` and add it to the server:
 
 ```powershell
 # On the Windows Server (as Administrator)
@@ -258,7 +258,7 @@ Go to: **GitHub repo → Settings → Secrets and variables → Actions**
 | ------------- | ------------------------------------------ |
 | `VPS_HOST`    | Your server IP (e.g. `203.0.113.50`)       |
 | `VPS_USER`    | `Administrator`                            |
-| `VPS_SSH_KEY` | Paste output of `cat ~/.ssh/ulearn_deploy` |
+| `VPS_SSH_KEY` | Paste output of `cat ~/.ssh/nexus_deploy` |
 | `VPS_PORT`    | `22`                                       |
 
 Now every `git push` to `main` will automatically deploy to your server.
@@ -272,10 +272,10 @@ Now every `git push` to `main` will automatically deploy to your server.
 ```powershell
 pm2 status                 # Check all processes
 pm2 logs                   # View all logs (live)
-pm2 logs ulearn-backend     # Backend logs only
-pm2 logs ulearn-frontend    # Frontend logs only
+pm2 logs nexus-backend     # Backend logs only
+pm2 logs nexus-frontend    # Frontend logs only
 pm2 restart all            # Restart everything
-pm2 restart ulearn-backend  # Backend only
+pm2 restart nexus-backend  # Backend only
 pm2 monit                  # Real-time monitoring
 ```
 
@@ -299,7 +299,7 @@ Get-Service -Name postgresql*
 ### Database Migrations
 
 ```powershell
-cd C:\ulearn-academy\backend
+cd C:\nexus-lms\backend
 npm run migration:show    # See migration status
 npm run migration:run     # Run pending migrations
 npm run migration:revert  # Rollback last migration
@@ -308,7 +308,7 @@ npm run migration:revert  # Rollback last migration
 ### Manual Deploy (without CI/CD)
 
 ```powershell
-cd C:\ulearn-academy
+cd C:\nexus-lms
 git pull origin main
 cd backend; npm install; npx nest build; npx ts-node -r tsconfig-paths/register node_modules/typeorm/cli.js -d src/data-source.ts migration:run
 cd ..\frontend; npm install; npx next build
@@ -326,8 +326,8 @@ cd ..; pm2 restart ecosystem.config.js --env production
 pm2 status
 
 # Check logs
-pm2 logs ulearn-backend --lines 50
-pm2 logs ulearn-frontend --lines 50
+pm2 logs nexus-backend --lines 50
+pm2 logs nexus-frontend --lines 50
 
 # Restart
 pm2 restart all
@@ -395,10 +395,10 @@ npm run build
 
 ```powershell
 # Check if port 80 is open
-Get-NetFirewallRule -DisplayName "*Ulearn*"
+Get-NetFirewallRule -DisplayName "*Nexus*"
 
 # Open port 80
-New-NetFirewallRule -DisplayName "Ulearn Academy HTTP" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow
+New-NetFirewallRule -DisplayName "Nexus LMS HTTP" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow
 ```
 
 ---
@@ -411,31 +411,31 @@ New-NetFirewallRule -DisplayName "Ulearn Academy HTTP" -Direction Inbound -Proto
 # Create backup
 $date = Get-Date -Format "yyyyMMdd"
 $env:PGPASSWORD = "YourPassword"
-pg_dump -U nexus_user nexus_lms_db > "C:\ulearn-academy-backups\db_$date.sql"
+pg_dump -U nexus_user nexus_lms_db > "C:\nexus-lms-backups\db_$date.sql"
 
 # Restore
-psql -U nexus_user nexus_lms_db < "C:\ulearn-academy-backups\db_20260214.sql"
+psql -U nexus_user nexus_lms_db < "C:\nexus-lms-backups\db_20260214.sql"
 ```
 
 ### Scheduled Daily Backup (Task Scheduler)
 
 ```powershell
 # Create backup directory
-New-Item -ItemType Directory -Path "C:\ulearn-academy-backups" -Force
+New-Item -ItemType Directory -Path "C:\nexus-lms-backups" -Force
 
 # Create backup script
 @"
 `$date = Get-Date -Format 'yyyyMMdd_HHmmss'
 `$env:PGPASSWORD = 'YourPassword'
-pg_dump -U nexus_user nexus_lms_db | Out-File "C:\ulearn-academy-backups\db_`$date.sql" -Encoding UTF8
+pg_dump -U nexus_user nexus_lms_db | Out-File "C:\nexus-lms-backups\db_`$date.sql" -Encoding UTF8
 # Keep only last 7 days
-Get-ChildItem "C:\ulearn-academy-backups\*.sql" | Where-Object { `$_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item
-"@ | Out-File "C:\ulearn-academy\deploy\backup.ps1" -Encoding UTF8
+Get-ChildItem "C:\nexus-lms-backups\*.sql" | Where-Object { `$_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item
+"@ | Out-File "C:\nexus-lms\deploy\backup.ps1" -Encoding UTF8
 
 # Register scheduled task (daily at 2 AM)
-$action = New-ScheduledTaskAction -Execute "PowerShell.exe" -Argument "-File C:\ulearn-academy\deploy\backup.ps1"
+$action = New-ScheduledTaskAction -Execute "PowerShell.exe" -Argument "-File C:\nexus-lms\deploy\backup.ps1"
 $trigger = New-ScheduledTaskTrigger -Daily -At 2am
-Register-ScheduledTask -TaskName "Ulearn Academy DB Backup" -Action $action -Trigger $trigger -RunLevel Highest -User "SYSTEM"
+Register-ScheduledTask -TaskName "Nexus LMS DB Backup" -Action $action -Trigger $trigger -RunLevel Highest -User "SYSTEM"
 ```
 
 ---
@@ -449,5 +449,5 @@ If you get a domain later:
 3. Install **Win-ACME** for free SSL: https://www.win-acme.com/
 4. Update `backend\.env`: set `FRONTEND_URL=https://your-domain.com`
 5. Update `frontend\.env.local`: set `NEXT_PUBLIC_API_URL=https://your-domain.com/api`
-6. Rebuild frontend: `cd C:\ulearn-academy\frontend; npm run build`
+6. Rebuild frontend: `cd C:\nexus-lms\frontend; npm run build`
 7. Restart: `pm2 restart all`
